@@ -279,13 +279,32 @@ table.cmp .best{color:var(--lime);font-weight:700}
 
 <!-- TOILETS -->
 <section id="v-toilets" hidden>
+<style>
+.tbar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 10px}
+.tbar label{flex:1 1 220px}
+.tbar select{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;margin-top:6px}
+.tbar button{min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--pink);background:transparent;color:var(--ink);font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.tc .wc{width:40px;height:40px;border-radius:12px;background:var(--card2,#2E2A3A);display:grid;place-items:center;font-weight:800;font-size:13px;grid-row:1/4;color:var(--ink)}
+.tc .wc.free{background:#1E5B3A;color:#C9F7DA}
+.tc h3{font-size:16px;font-family:Inter,sans-serif;letter-spacing:0}
+.tc .meta{display:flex;flex-wrap:wrap;gap:6px}
+.tc .go{grid-column:3;grid-row:1/4;align-self:center;font-weight:700;font-size:14px;text-decoration:none;padding:9px 12px;border:2px solid var(--line);border-radius:12px;color:var(--ink);white-space:nowrap}
+.tstat{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
+.spin{width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--pink);border-radius:50%;animation:sp 0.8s linear infinite!important}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
 <h1 style="font-size:clamp(28px,6vw,38px)">Wee time?</h1>
-<p class="small" style="font-size:15px;margin:6px 0 12px">Public toilets near each hotspot, for when nature calls. Hours and charges change, so check signs on the day.</p>
-<label class="small" for="tArea">Area</label>
-<select id="tArea" style="width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;margin:6px 0 10px"></select>
+<p class="small" style="font-size:15px;margin:6px 0 4px">Public toilets near you or near any hotspot, for when nature calls.</p>
+<div class="tbar">
+  <label class="small" for="tArea">Near a hotspot<select id="tArea"></select></label>
+  <button id="tMe" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Near me</button>
+</div>
 <div class="seg" id="tF"></div>
-<div class="map" style="margin-top:12px"><svg id="tmap" viewBox="0 0 800 460" role="img" aria-label="Map of public toilets in the chosen area"></svg></div>
+<div class="map" style="margin-top:12px"><svg id="tmap" viewBox="0 0 800 460" role="img" aria-label="Map of public toilets nearby"></svg></div>
+<div class="tstat" id="tStat"></div>
 <div class="vlist" id="tList" style="display:grid;gap:10px;margin-top:12px"></div>
+<p class="small" style="margin-top:12px">Toilet data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, live via Overpass. Hours and charges change, so check signs on the day. Something wrong? <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">Fix it on OpenStreetMap ↗</a></p>
 </section>
 
 <!-- SAFE -->
@@ -461,10 +480,10 @@ $("aOwn").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
 $("aCuis").addEventListener("change",e=>{aC=e.target.value;renderArea()});
 const TL={pub:"Pub",bar:"Bar",restaurant:"Restaurant",nightclub:"Club",biergarten:"Beer garden"};
 const own=v=>v.o==="i"?`<span class="pill ind">Independent</span>`:v.o==="c"?`<span class="pill chn">Chain: ${esc(v.b)}</span>`:`<span class="pill grp">Pub group: ${esc(v.b)}</span>`;
-function areaMap(svg,h,vs,ts){view([[0,h[1]-0.008,h[2]-0.013],[0,h[1]+0.008,h[2]+0.013]]);let g=baseMap();
+function areaMap(svg,h,vs,ts,z){z=z||1;view([[0,h[1]-0.008*z,h[2]-0.013*z],[0,h[1]+0.008*z,h[2]+0.013*z]],0.005);let g=baseMap();
   (vs||[]).forEach(v=>{const x=X(v.lo),y=Y(v.la);if(inV(x,y))g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${v.o==="i"?"#FF4FA3":v.o==="c"?"#7DD3FC":"#FFB547"}" opacity=".85"/>`});
-  (ts||[]).forEach(t=>{const x=X(t.lo),y=Y(t.la);if(inV(x,y))g+=`<rect x="${x-13}" y="${y-11}" width="26" height="22" rx="5" fill="#F5F2FF"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="700" font-family="Inter,sans-serif" fill="#15131A">WC</text>`});
-  const x=X(h[2]),y=Y(h[1]);g+=`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#C6FF3D" stroke-width="4"/>`;$(svg).innerHTML=g}
+  (ts||[]).forEach(t=>{const x=X(t.lo),y=Y(t.la);if(inV(x,y))g+=`<rect x="${x-13}" y="${y-11}" width="26" height="22" rx="5" fill="${t.f==="no"?"#2FAE66":DAY()?"#3B4256":"#F5F2FF"}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="700" font-family="Inter,sans-serif" fill="${t.f==="no"||DAY()?"#FFFFFF":"#15131A"}">WC</text>`});
+  const x=X(h[2]),y=Y(h[1]);g+=h[0]==="you"?`<circle cx="${x}" cy="${y}" r="20" fill="#FF4FA3" opacity=".25"/><circle cx="${x}" cy="${y}" r="9" fill="#FF4FA3" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y-18}" text-anchor="middle" font-size="16" font-weight="800" font-family="Inter,sans-serif" fill="#FF4FA3">You</text>`:`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${DAY()?"#3D6B00":"#C6FF3D"}" stroke-width="4"/>`;$(svg).innerHTML=g}
 function renderArea(){const n=curArea,h=HB[n];if(!h)return;
   $("aName").textContent=n;$("aBlurb").textContent=HOT[n][1];$("aTags").innerHTML=tags(n);
   if(people.length){const s=score(h);$("aGang").innerHTML=`<div class="card" style="margin-top:12px"><b>Your gang:</b> longest ${s.max} min · average ${Math.round(s.avg)} min<div class="small">${people.map((p,j)=>`${esc(p.l)} ${isEst(p.s,h)?"~":""}${s.t[j]} min`).join(" · ")}</div></div>`}else $("aGang").innerHTML="";
@@ -483,15 +502,36 @@ function renderArea(){const n=curArea,h=HB[n];if(!h)return;
 // ---------- toilets
 let tF="all";
 $("tArea").innerHTML=H.map(h=>`<option>${esc(h[0])}</option>`).join("");
-$("tF").innerHTML=[["all","All"],["free","Free"],["acc","Accessible"],["baby","Baby change"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
+$("tF").innerHTML=[["all","All"],["free","Free"],["acc","Accessible"],["baby","Baby change"],["24","Open 24/7"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
 $("tF").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{tF=b.dataset.k;$("tF").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderToilets()}));
-$("tArea").addEventListener("change",renderToilets);
+$("tArea").addEventListener("change",()=>{const h=HB[$("tArea").value];loadToilets(h[1],h[2],slug(h[0]),h[0])});
+$("tMe").addEventListener("click",()=>{if(!navigator.geolocation){$("tStat").textContent="Your browser can't share location. Pick a hotspot instead.";return}
+  $("tStat").innerHTML=`<span class="spin"></span> Finding where you are…`;
+  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;loadToilets(la,lo,"me-"+la.toFixed(3)+lo.toFixed(3),"you")},
+    ()=>{$("tStat").textContent="Location was blocked or unavailable. Pick a hotspot instead, or allow location for this site."},{enableHighAccuracy:true,timeout:10000,maximumAge:120000})});
 const kmd=(a,b,c,d)=>Math.hypot((b-d)*69.4,(a-c)*111.2);
-function renderToilets(){const n=$("tArea").value,h=HB[n];const d=VEN&&VEN.areas[n];
-  if(!d){areaMap("tmap",h,[],[]);$("tList").innerHTML=`<div class="card"><b>Toilet data loading or not added yet.</b><p class="small" style="margin:6px 0 0">Try the <a href="https://www.toiletmap.org.uk/" target="_blank" rel="noopener">Great British Public Toilet Map ↗</a>.</p></div>`;return}
-  const ts=d.t.filter(t=>tF==="all"||(tF==="free"&&t.f==="no")||(tF==="acc"&&t.w==="yes")||(tF==="baby"&&t.b==="yes")).map(t=>({...t,dist:kmd(t.la,t.lo,h[1],h[2])})).sort((a,b)=>a.dist-b.dist);
-  areaMap("tmap",h,[],ts);
-  $("tList").innerHTML=ts.slice(0,30).map(t=>`<div class="card vc"><div><h3>${esc(t.n||"Public toilet")}</h3><div class="meta"><span class="pill">${Math.round(t.dist*1000/80)} min walk</span>${t.f==="no"?`<span class="pill ind">Free</span>`:t.f==="yes"?`<span class="pill">Paid</span>`:""}${t.w==="yes"?`<span class="pill chn">Accessible</span>`:""}${t.b==="yes"?`<span class="pill">Baby change</span>`:""}${t.a&&t.a!=="yes"?`<span class="pill grp">${esc(t.a==="customers"?"Customers only":t.a)}</span>`:""}</div>${t.h?`<div class="small" style="margin-top:6px">${esc(t.h)}</div>`:""}</div><a href="https://www.google.com/maps/search/?api=1&query=${t.la},${t.lo}" target="_blank" rel="noopener">Map ↗</a></div>`).join("")||`<div class="card small">No toilets match this filter near ${esc(n)}.</div>`;
+let TC=null;
+const OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+async function fetchToilets(la,lo,key){
+  try{const c=JSON.parse(localStorage.getItem("katta-wc-"+key)||"null");if(c&&Date.now()-c.at<24*3600e3)return c.t}catch(_){}
+  const q=`[out:json][timeout:25];nwr(around:1500,${la.toFixed(5)},${lo.toFixed(5)})[amenity=toilets];out center tags;`;
+  for(const ep of OVP){try{const r=await fetch(ep+"?data="+encodeURIComponent(q));if(!r.ok)continue;const d=await r.json();
+    const t=(d.elements||[]).map(e=>{const g=e.tags||{};return{n:g.name||g.description||"",la:e.lat??e.center?.lat,lo:e.lon??e.center?.lon,f:g.fee,w:g.wheelchair,b:g.changing_table||g.diaper,h:g.opening_hours,a:g.access,u:g.unisex,loc:g.location}}).filter(x=>x.la!=null);
+    try{localStorage.setItem("katta-wc-"+key,JSON.stringify({at:Date.now(),t}))}catch(_){}return t}catch(_){}}
+  throw new Error("unavailable")}
+const hrs=h=>!h?"":h==="24/7"?"Open 24/7":h.replace(/Mo/g,"Mon").replace(/Tu/g,"Tue").replace(/We/g,"Wed").replace(/Th/g,"Thu").replace(/Fr/g,"Fri").replace(/Sa/g,"Sat").replace(/Su/g,"Sun").replace(/PH/g,"bank hols").replace(/;\s*/g," · ");
+async function loadToilets(la,lo,key,label){
+  TC={la,lo,label,t:null};$("tStat").innerHTML=`<span class="spin"></span> Finding toilets near ${esc(label)}…`;$("tList").innerHTML="";
+  areaMap("tmap",[label==="you"?"you":"",la,lo],[],[],1.6);
+  try{TC.t=await fetchToilets(la,lo,key);renderToilets()}
+  catch(_){$("tStat").innerHTML=`Couldn't load toilets right now. Try the <a href="https://www.toiletmap.org.uk/" target="_blank" rel="noopener">Great British Public Toilet Map ↗</a>`}}
+function renderToilets(){if(!TC||!TC.t)return;
+  const ts=TC.t.filter(t=>tF==="all"||(tF==="free"&&t.f==="no")||(tF==="acc"&&(t.w==="yes"||t.w==="designated"))||(tF==="baby"&&(t.b&&t.b!=="no"))||(tF==="24"&&t.h==="24/7"))
+    .map(t=>({...t,dist:kmd(t.la,t.lo,TC.la,TC.lo)})).sort((a,b)=>a.dist-b.dist);
+  areaMap("tmap",[TC.label==="you"?"you":"",TC.la,TC.lo],[],ts.slice(0,40),1.6);
+  $("tStat").textContent=ts.length?`${ts.length} toilet${ts.length>1?"s":""} within about 20 minutes' walk of ${TC.label}`:"";
+  $("tList").innerHTML=ts.slice(0,30).map(t=>{const m=Math.max(1,Math.round(t.dist*1000/80));
+    return`<div class="card tc"><span class="wc ${t.f==="no"?"free":""}">WC</span><h3>${esc(t.n||(t.loc==="underground"?"Underground public toilet":"Public toilet"))}</h3><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.lo}&travelmode=walking" target="_blank" rel="noopener">${m} min walk ↗</a><div class="meta">${t.f==="no"?`<span class="pill ind">Free</span>`:t.f==="yes"?`<span class="pill">Paid</span>`:`<span class="pill">Charge unknown</span>`}${t.w==="yes"||t.w==="designated"?`<span class="pill chn">Accessible</span>`:t.w==="limited"?`<span class="pill">Limited access</span>`:""}${t.b&&t.b!=="no"?`<span class="pill">Baby change</span>`:""}${t.u==="yes"?`<span class="pill">Unisex</span>`:""}${t.a==="customers"?`<span class="pill grp">Customers only</span>`:t.a&&!["yes","public","permissive"].includes(t.a)?`<span class="pill grp">${esc(t.a)}</span>`:""}</div>${t.h?`<div class="small">${esc(hrs(t.h))}</div>`:""}</div>`}).join("")||`<div class="card small">No toilets match this filter nearby. Try "All".</div>`;
 }
 
 // ---------- routing + menu
@@ -502,7 +542,7 @@ function route(){let v=(location.hash||"#find").slice(1);let area=null;
   views.forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll(".side a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===(v==="area"?"hotspots":v)?"page":"false"));
   if(v==="hotspots")renderHot();if(v==="area"){curArea=area[0];aC="";renderArea()}
-  if(v==="toilets"){if(ranked.length)$("tArea").value=ranked[cur].h[0];renderToilets()}
+  if(v==="toilets"){if(ranked.length)$("tArea").value=ranked[cur].h[0];if(!TC||TC.label!=="you"){const h=HB[$("tArea").value];loadToilets(h[1],h[2],slug(h[0]),h[0])}else renderToilets()}
   window.scrollTo({top:0});
 }
 window.addEventListener("hashchange",route);
