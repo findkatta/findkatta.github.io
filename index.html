@@ -496,7 +496,7 @@ function renderLines(){if(!LST.length)return;
   if(ok.length)items.push(`<span class="tki ok"><em>Good service</em><span>${ok.map(l=>esc(l.n)).join(" · ")}</span></span>`);
   if(!bad.length)items.unshift(`<span class="tki ok"><b>All lines</b><em>Good service</em><span>Tube, Overground, DLR, Elizabeth line and trams</span></span>`);
   const one=items.join("");$("tkt").innerHTML=one+one;
-  requestAnimationFrame(()=>{const w=$("tkt").scrollWidth/2;$("tkt").style.setProperty("--dur",Math.max(25,w/70)+"s")});
+  requestAnimationFrame(()=>{const w=$("tkt").scrollWidth/2;$("tkt").style.setProperty("--dur",Math.max(16,w/105)+"s")});
   $("lSr").textContent=bad.length?bad.map(l=>`${l.n}: ${l.d}`).join(". "):"Good service on all lines.";}
 $("tkp").addEventListener("click",()=>{const tk=document.querySelector(".tk"),on=!tk.classList.contains("paused");tk.classList.toggle("paused",on);$("tkp").setAttribute("aria-pressed",on);$("tkp").setAttribute("aria-label",on?"Play ticker":"Pause ticker");$("tkp").innerHTML=on?'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'});
 async function loadLines(){try{const r=await fetch("https://api.tfl.gov.uk/Line/Mode/tube,overground,dlr,elizabeth-line,tram/Status");if(!r.ok)throw 0;const d=await r.json();
