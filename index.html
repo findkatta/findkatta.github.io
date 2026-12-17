@@ -27,6 +27,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .seg button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#15131A}
 .map{border-radius:18px;overflow:hidden;border:2px solid var(--line)}.map svg{display:block;width:100%;height:auto}
 [hidden]{display:none!important}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+main{position:relative;z-index:1}
+#sky .sun{position:absolute;right:-120px;top:-120px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,64,.55),rgba(255,170,40,.18) 45%,transparent 70%);animation:glow 6s ease-in-out infinite alternate!important}
+#sky .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out var(--dl,0s) infinite alternate!important}
+#sky .cl{position:absolute;border-radius:50%;filter:blur(26px);animation:drift var(--d) linear var(--dl) infinite!important}
+#sky .drop{position:absolute;top:-12%;width:1.5px;height:70px;border-radius:2px;animation:fall var(--d) linear var(--dl) infinite!important}
+#sky .flake{position:absolute;top:-5%;border-radius:50%;background:#fff;animation:snow var(--d) linear var(--dl) infinite!important}
+#sky .fog{position:absolute;left:-30%;width:160%;height:120px;border-radius:50%;filter:blur(30px);animation:drift2 40s ease-in-out var(--dl) infinite alternate!important}
+#sky .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 9s infinite!important}
+@keyframes glow{to{transform:scale(1.08);opacity:.85}}
+@keyframes tw{to{opacity:.2}}
+@keyframes drift{from{transform:translateX(-40vw)}to{transform:translateX(120vw)}}
+@keyframes drift2{to{transform:translateX(12%)}}
+@keyframes fall{to{transform:translate(-60px,120vh)}}
+@keyframes snow{0%{transform:translate(0,0)}50%{transform:translate(30px,55vh)}100%{transform:translate(-10px,110vh)}}
+@keyframes flash{0%,92%,96%,100%{opacity:0}93%{opacity:.35}95%{opacity:.12}}
+.side,.top{z-index:19}
 body{transition:background .6s}
 html[data-tod=morning]{color-scheme:light;--bg:#EEF3FF;--card:#FFFFFF;--card2:#E3E9F8;--line:#CBD5EC;--ink:#161A2B;--soft:#4F5873;--acc:#3D6B00;--sky:#1D6FB8}
 html[data-tod=afternoon]{color-scheme:light;--bg:#FFF6E8;--card:#FFFFFF;--card2:#F6E9D3;--line:#E8D3B0;--ink:#231A0E;--soft:#6A5A44;--acc:#3D6B00;--sky:#1D6FB8}
@@ -36,7 +53,8 @@ html:is([data-tod=evening],[data-tod=night])[data-wx=rain]{--bg:#121A23;--card:#
 html:is([data-tod=evening],[data-tod=night])[data-wx=cloudy],html:is([data-tod=evening],[data-tod=night])[data-wx=fog]{--bg:#17171C;--card:#23232B;--card2:#2D2D37;--line:#3B3B48}
 html:is([data-tod=evening],[data-tod=night])[data-wx=snow]{--bg:#141B26;--card:#1F2A38;--card2:#283647;--line:#3A4D63}
 html:is([data-tod=evening],[data-tod=night])[data-wx=storm]{--bg:#130F1C;--card:#1F182B;--card2:#2A2139;--line:#3E3152}
-html:is([data-tod=morning],[data-tod=afternoon])[data-wx=rain]{--bg:#E3EAF1;--card:#F7FAFC;--card2:#D7E1EB;--line:#C2CFDC}
+html:is([data-tod=morning],[data-tod=afternoon])[data-wx=clear]{--bg:#FFF3D6;--card:#FFFFFF;--card2:#FBE6B8;--line:#EED39A}
+html:is([data-tod=morning],[data-tod=afternoon])[data-wx=rain]{--bg:#D9E3EC;--card:#F7FAFC;--card2:#D7E1EB;--line:#C2CFDC}
 html:is([data-tod=morning],[data-tod=afternoon])[data-wx=cloudy],html:is([data-tod=morning],[data-tod=afternoon])[data-wx=fog]{--bg:#ECEDF1;--card:#FFFFFF;--card2:#E0E2E8;--line:#CDD0D8}
 html:is([data-tod=morning],[data-tod=afternoon])[data-wx=snow]{--bg:#F1F6FC;--card:#FFFFFF;--card2:#E2ECF6;--line:#CCDAE9}
 html:is([data-tod=morning],[data-tod=afternoon])[data-wx=storm]{--bg:#E4E2EC;--card:#F6F5FA;--card2:#D8D5E3;--line:#C3BFD3}
@@ -48,6 +66,7 @@ html:is([data-tod=morning],[data-tod=afternoon])[data-wx=storm]{--bg:#E4E2EC;--c
 </style>
 </head>
 <body>
+<div id="sky" aria-hidden="true"></div>
 
 <style>
 .top{position:sticky;top:0;z-index:20;background:rgba(21,19,26,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -291,6 +310,9 @@ table.cmp .best{color:var(--lime);font-weight:700}
   <div class="card"><h3>What's a katta?</h3><p>The spot where friends sit and chill. Katta finds yours in London.</p></div>
   <div class="card"><h3>How the midpoint works</h3><p>For each friend's station, we look up the journey to 30 London hotspots, rule out anywhere that leaves someone travelling much more than 45 minutes, then pick the lowest average.</p></div>
   <div class="card"><h3>Where the data comes from</h3><p>Journey times: TfL Journey Planner for a Saturday evening, including National Rail; times marked ~ are estimates from nearby stations. Weather: live from Open-Meteo, refreshed every 15 minutes; the colours shift with London's weather and time of day. <span id="aboutData">Venues and toilets: OpenStreetMap contributors.</span> A venue counts as a chain when OpenStreetMap lists a chain brand for it, or the same name appears in several areas.</p></div>
+  <div class="card"><h3>Preview the weather looks</h3><p style="margin-bottom:10px">Katta changes with London's real weather and time of day. Try each look here (only on your screen).</p>
+    <div class="seg" id="pvW"><button data-w="" aria-pressed="true">Live</button><button data-w="clear">Sunny</button><button data-w="cloudy">Cloudy</button><button data-w="rain">Rain</button><button data-w="snow">Snow</button><button data-w="storm">Storm</button><button data-w="fog">Fog</button></div>
+    <div class="seg" id="pvT" style="margin-top:8px"><button data-t="" aria-pressed="true">Now</button><button data-t="morning">Morning</button><button data-t="afternoon">Afternoon</button><button data-t="evening">Evening</button><button data-t="night">Night</button></div></div>
   <p class="small">Powered by TfL Open Data. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> (CC BY 4.0). Contains OS data © Crown copyright and database rights. Map data © OpenStreetMap contributors.</p>
 </div>
 </section>
@@ -488,13 +510,25 @@ const TOD=[[5,"morning","Morning","#FFB547",'<circle cx="12" cy="14" r="4"/><pat
 const WXI={sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',part:'<path d="M8 4.5v1.5M3.5 9H5M4.8 5.8l1 1"/><circle cx="8.5" cy="9.5" r="3"/><path d="M8 19h9.5a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 8 19z"/>',cloud:'<path d="M7 18h10.5a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.7 1.4A3.3 3.3 0 0 0 7 18z"/>',rain:'<path d="M7 14h10.5a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.7 1.4A3.3 3.3 0 0 0 7 14z"/><path d="M8.5 17l-1 2.5M12.5 17l-1 2.5M16.5 17l-1 2.5"/>',snow:'<path d="M7 14h10.5a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.7 1.4A3.3 3.3 0 0 0 7 14z"/><path d="M8.5 18v.1M12 20v.1M15.5 18v.1M10 21.5v.1M14 21.5v.1"/>',fog:'<path d="M4 9h16M6 13h12M4 17h16"/>',storm:'<path d="M7 13h10.5a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.7 1.4A3.3 3.3 0 0 0 7 13z"/><path d="M12.5 14l-2.5 4h3l-2 4"/>'};
 function wxKind(c,day){if(c===0)return["clear",day?"sun":"moon","Clear"];if(c<=2)return["clear",day?"part":"moon",c===1?"Mostly clear":"Partly cloudy"];if(c===3)return["cloudy","cloud","Cloudy"];if(c===45||c===48)return["fog","fog","Foggy"];
   if(c>=51&&c<=57)return["rain","rain","Drizzle"];if(c>=61&&c<=67)return["rain","rain",c>=65?"Heavy rain":c>=63?"Rain":"Light rain"];if(c>=71&&c<=77)return["snow","snow","Snow"];if(c>=80&&c<=82)return["rain","rain","Showers"];if(c===85||c===86)return["snow","snow","Snow showers"];if(c>=95)return["storm","storm","Thunderstorms"];return["cloudy","cloud","Cloudy"]}
-let WX=null;
+let WX=null,OVR=null;
+let skyKey="";
+function buildSky(kind,day){const key=kind+day;if(key===skyKey)return;skyKey=key;const R=(a,b)=>a+Math.random()*(b-a);let h="";
+  if(kind==="clear"&&day)h='<div class="sun"></div>';
+  if(kind==="clear"&&!day)for(let i=0;i<60;i++)h+=`<i class="star" style="left:${R(0,100)}%;top:${R(0,70)}%;opacity:${R(.3,.9)};--dl:${R(0,3)}s"></i>`;
+  if(kind==="cloudy"||kind==="rain"||kind==="storm"||kind==="snow"){const n=kind==="cloudy"?7:5,c=day?"rgba(140,150,172,.32)":"rgba(150,160,185,.16)";for(let i=0;i<n;i++){const w=R(260,520),d=R(70,140);h+=`<i class="cl" style="top:${R(-8,45)}%;width:${w}px;height:${w*.42}px;background:${c};--d:${d}s;--dl:-${R(0,d)}s"></i>`}}
+  if(kind==="rain"||kind==="storm"){const c=day?"rgba(40,90,150,.35)":"rgba(160,200,255,.35)";for(let i=0;i<70;i++){const d=R(.7,1.3);h+=`<i class="drop" style="left:${R(0,110)}%;background:linear-gradient(transparent,${c});--d:${d}s;--dl:-${R(0,d)}s"></i>`}}
+  if(kind==="snow")for(let i=0;i<60;i++){const d=R(8,16),z=R(3,7);h+=`<i class="flake" style="left:${R(0,100)}%;width:${z}px;height:${z}px;opacity:${R(.5,.95)};${day?"box-shadow:0 0 0 1px rgba(90,130,190,.25);":""}--d:${d}s;--dl:-${R(0,d)}s"></i>`}
+  if(kind==="fog")for(let i=0;i<5;i++)h+=`<i class="fog" style="top:${i*20+R(-5,5)}%;background:${day?"rgba(175,182,196,.42)":"rgba(170,175,190,.12)"};--dl:-${R(0,40)}s"></i>`;
+  if(kind==="storm")h+='<i class="flash"></i>';
+  $("sky").innerHTML=h}
 function tick(){const d=new Date(),h=d.getHours();let t=TOD[3];for(const x of TOD)if(h>=x[0])t=x;if(h<5)t=TOD[3];
+  if(OVR&&OVR.tod)t=TOD.find(x=>x[1]===OVR.tod)||t;
   document.documentElement.dataset.tod=t[1];const hm=`${String(h).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-  if(WX){const k=wxKind(WX.code,WX.day);document.documentElement.dataset.wx=k[0];const dayT=["morning","afternoon"].includes(t[1]);const col=(dayT?{clear:"#E08A00",cloudy:"#6E7790",fog:"#6E7790",rain:"#1D6FB8",snow:"#4C78B8",storm:"#B26A00"}:{clear:t[3],cloudy:"#A9B0C2",fog:"#A9B0C2",rain:"#7DD3FC",snow:"#DDEBFF",storm:"#FFB547"})[k[0]];
-    $("wx").innerHTML=`<span><b>${Math.round(WX.temp)}° ${k[2]}</b><br>${t[2]} in London · ${hm}</span><svg viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WXI[k[1]]}</svg>`;
+  const W=OVR&&OVR.wx?{temp:{clear:21,cloudy:12,rain:9,snow:0,storm:14,fog:7}[OVR.wx],feels:0,wind:10,code:{clear:0,cloudy:3,rain:63,snow:73,storm:95,fog:45}[OVR.wx],day:["morning","afternoon"].includes(t[1])}:WX;
+  if(W){const WX=W;const k=wxKind(WX.code,WX.day);buildSky(k[0],["morning","afternoon"].includes(t[1]));document.documentElement.dataset.wx=k[0];const dayT=["morning","afternoon"].includes(t[1]);const col=(dayT?{clear:"#E08A00",cloudy:"#6E7790",fog:"#6E7790",rain:"#1D6FB8",snow:"#4C78B8",storm:"#B26A00"}:{clear:t[3],cloudy:"#A9B0C2",fog:"#A9B0C2",rain:"#7DD3FC",snow:"#DDEBFF",storm:"#FFB547"})[k[0]];
+    $("wx").innerHTML=`<span><b>${Math.round(WX.temp)}° ${k[2]}</b>${OVR?' <span class="pill" style="margin-left:4px">Preview</span>':""}<br>${t[2]} in London · ${hm}</span><svg viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WXI[k[1]]}</svg>`;
     $("wx").title=`Feels like ${Math.round(WX.feels)}° · wind ${Math.round(WX.wind)} km/h · weather by Open-Meteo`}
-  else{delete document.documentElement.dataset.wx;$("wx").innerHTML=`<span><b>${t[2]} in London</b><br>${hm}</span><svg viewBox="0 0 24 24" fill="none" stroke="${t[3]}" stroke-width="2" stroke-linecap="round" aria-hidden="true">${t[4]}</svg>`}}
+  else{delete document.documentElement.dataset.wx;buildSky("clear",["morning","afternoon"].includes(t[1]));$("wx").innerHTML=`<span><b>${t[2]} in London</b><br>${hm}</span><svg viewBox="0 0 24 24" fill="none" stroke="${t[3]}" stroke-width="2" stroke-linecap="round" aria-hidden="true">${t[4]}</svg>`}}
 async function loadWx(){let d=null;
   try{const c=JSON.parse(localStorage.getItem("katta-wx")||"null");if(c&&Date.now()-c.at<15*60000)d=c.d}catch(_){}
   if(!d){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&forecast_hours=12&timezone=Europe%2FLondon");if(!r.ok)throw 0;d=await r.json();try{localStorage.setItem("katta-wx",JSON.stringify({at:Date.now(),d}))}catch(_){}}catch(_){}}
@@ -536,6 +570,8 @@ async function loadLines(){try{const r=await fetch("https://api.tfl.gov.uk/Line/
   catch(_){if(!LST.length){$("tkt").innerHTML='<span class="tki">Live line status couldn\'t load right now.</span>';$("lFoot").innerHTML='Check <a href="https://tfl.gov.uk/tube-dlr-overground/status/" target="_blank" rel="noopener">TfL status ↗</a>'}}}
 loadLines();setInterval(loadLines,120000);
 tick();setInterval(tick,60000);loadWx();setInterval(loadWx,15*60000);
+const pv={wx:"",tod:""};
+[["pvW","w","wx"],["pvT","t","tod"]].forEach(([id,a,k])=>$(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{pv[k]=b.dataset[a];$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));OVR=(pv.wx||pv.tod)?{...pv}:null;tick();renderChips()})));
 renderChips();route();
 }
 </script>
