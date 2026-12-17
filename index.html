@@ -95,7 +95,7 @@ main{max-width:760px;margin:0 0 0 calc(220px + max(0px,(100vw - 220px - 760px)/2
 .live{display:flex;align-items:center;gap:7px;padding:0 14px;background:#E0161E;color:#fff;font-weight:800;font-size:13px;letter-spacing:.06em;flex:none}
 .live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
-.tkv{flex:1;overflow:hidden;position:relative;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.tkv{flex:1;overflow:hidden;scrollbar-width:none;position:relative;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 .tkt{display:flex;width:max-content;animation:tick var(--dur,60s) linear infinite}
 .tkv:hover .tkt,.tkv:focus .tkt,.tk.paused .tkt{animation-play-state:paused}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -106,7 +106,7 @@ main{max-width:760px;margin:0 0 0 calc(220px + max(0px,(100vw - 220px - 760px)/2
 .tkp{flex:none;width:44px;border:0;border-left:2px solid var(--line);background:transparent;color:var(--soft);cursor:pointer;display:grid;place-items:center}
 #lFoot{margin-top:6px;font-size:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (prefers-reduced-motion:reduce){.tkv{overflow-x:auto}.tkt{animation:none}}
+@media (prefers-reduced-motion:reduce){.lines .tkv{overflow:hidden}.lines .tkt{animation:tick var(--dur,60s) linear infinite!important}.lines .tk.paused .tkt{animation-play-state:paused!important}}
 .mapw{position:relative}.hint{position:absolute;left:50%;top:14px;z-index:2;transform:translateX(-50%);background:var(--bg);color:var(--ink);border:2px solid var(--pink);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 .acw{position:relative;flex:1}.acw input{width:100%}
 .sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;margin:0;padding:6px;list-style:none;background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.35);max-height:340px;overflow-y:auto}
