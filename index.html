@@ -422,7 +422,7 @@ function baseMap(){const r=RIVER.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y
 const GMAP={};
 const GDARK=[{elementType:"geometry",stylers:[{color:"#1d2421"}]},{elementType:"labels.text.fill",stylers:[{color:"#9aa8a2"}]},{elementType:"labels.text.stroke",stylers:[{color:"#151a18"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#24435a"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#2c3532"}]},{featureType:"road.highway",elementType:"geometry",stylers:[{color:"#3a4541"}]},{featureType:"poi",stylers:[{visibility:"off"}]},{featureType:"poi.park",elementType:"geometry",stylers:[{visibility:"on"},{color:"#20302a"}]},{featureType:"transit.station",stylers:[{visibility:"simplified"}]}];
 const GLIGHT=[{featureType:"poi",stylers:[{visibility:"off"}]},{featureType:"poi.park",stylers:[{visibility:"on"}]}];
-function gmDraw(id,spec,tries){loadG().then(()=>{const svg=$(id);if(!svg)return;if(!svg.parentNode.offsetWidth){if((tries||0)<30)setTimeout(()=>gmDraw(id,spec,(tries||0)+1),200);return}let g=GMAP[id];
+function gmDraw(id,spec,tries){if(window.KATTA_GFAIL)return;loadG().then(()=>{const svg=$(id);if(!svg||window.KATTA_GFAIL)return;if(!svg.parentNode.offsetWidth){if((tries||0)<30)setTimeout(()=>gmDraw(id,spec,(tries||0)+1),200);return}let g=GMAP[id];
   if(!g){const d=document.createElement("div");d.className="gmap";d.setAttribute("role","img");d.setAttribute("aria-label",svg.getAttribute("aria-label")||"Map");svg.after(d);svg.style.display="none";
     g=GMAP[id]={map:new google.maps.Map(d,{center:{lat:51.5074,lng:-0.1278},zoom:10,disableDefaultUI:true,zoomControl:true,gestureHandling:"cooperative",clickableIcons:false,keyboardShortcuts:false}),ov:[]}}
   g.map.setOptions({styles:DAY()?GLIGHT:GDARK});g.ov.forEach(o=>o.setMap(null));g.ov=[];
@@ -547,7 +547,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 // ---------- Google Places (live, never stored: Google's terms)
 const GKEY="AIzaSyDS3yI_lYUFAnl7saZZxFFgRwMPF3MxT6Q",GV={};let GLIB=null;
 function loadG(){if(GLIB)return GLIB;GLIB=new Promise((ok,no)=>{if(!/findkatta\.github\.io$/.test(location.hostname)&&!window.KATTA_GTEST){no(new Error("off-site"));return}
-  window.gm_authFailure=()=>no(new Error("auth"));window.__kg=()=>Promise.all(["places","maps","marker"].map(l=>google.maps.importLibrary(l))).then(([pl])=>ok(pl),no);
+  window.gm_authFailure=()=>{window.KATTA_GFAIL=1;document.querySelectorAll(".gmap").forEach(d=>{const sv=d.previousElementSibling;if(sv)sv.style.display="";d.remove()});for(const k in GMAP)delete GMAP[k];no(new Error("auth"))};window.__kg=()=>Promise.all(["places","maps","marker"].map(l=>google.maps.importLibrary(l))).then(([pl])=>ok(pl),no);
   const sc=document.createElement("script");sc.src=`https://maps.googleapis.com/maps/api/js?key=${GKEY}&v=weekly&loading=async&region=GB&language=en-GB&callback=__kg`;sc.async=true;sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc);
   setTimeout(()=>no(new Error("timeout")),12000)});return GLIB}
 const GTYPE={pub:"pub",bar:"bar",night_club:"nightclub",restaurant:"restaurant"};
