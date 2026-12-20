@@ -267,7 +267,7 @@ table.cmp .best{color:var(--lime);font-weight:700}
 .vc{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .vc h3{font-size:17px;font-family:Inter,sans-serif;font-weight:700;letter-spacing:0}
 .vc .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.vc .vlink{flex:1;display:block;text-decoration:none;color:var(--ink);border:0;padding:0}.vc .vlink:hover h3{text-decoration:underline}.ext{color:var(--soft);font-weight:400}
+.vc .vlink{flex:1;display:block;text-decoration:none;color:var(--ink);border:0;padding:0}.vc .vlink:hover h3{text-decoration:underline}.ext{color:var(--soft);font-weight:400}.vc .vph{flex:none;position:relative;display:block;width:72px;height:72px;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--line)}.vc .vph img{width:72px;height:72px;object-fit:cover;display:block}.vc .vph span{position:absolute;left:0;right:0;bottom:0;font-size:9px;line-height:1.2;padding:2px 4px;background:rgba(0,0,0,.55);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gline{font-size:14px;margin:4px 0 2px}.gstar{color:var(--amber)}.gopen{color:var(--lime);font-weight:600}.gshut{color:var(--soft)}@media(max-width:520px){.vc .vph,.vc .vph img{width:56px;height:56px}}
 .vc a.x{flex:none;font-size:14px;font-weight:600;text-decoration:none;padding:8px 10px;border:2px solid var(--line);border-radius:12px;color:var(--ink)}
 .heart{flex:none;align-self:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer}
 .heart svg{fill:none;stroke:var(--soft);stroke-width:2}.heart.on{border-color:var(--pink)}.heart.on svg{fill:var(--pink);stroke:var(--pink)}
@@ -286,7 +286,8 @@ table.cmp .best{color:var(--lime);font-weight:700}
 <div class="stats" id="aStats"></div>
 <div class="seg" id="aType"></div>
 <div class="seg" id="aOwn" style="margin-top:8px"></div>
-<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="aCuis" aria-label="Cuisine" style="min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px"></select></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="aCuis" aria-label="Cuisine" style="min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px"></select><select id="aSort" aria-label="Sort" hidden style="min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px"><option value="">Sort: nearest first</option><option value="rated">Sort: top rated</option></select></div>
+<div class="small" id="aGoog" style="margin-top:8px"></div>
 <div class="vlist" id="aList"></div>
 <p class="small" id="aMore"></p>
 </section>
@@ -491,6 +492,34 @@ async function fetchVenues(n){const h=HB[n],key="katta-ven-"+slug(n);
   throw new Error("unavailable")}
 const OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
 const gmp=(name,la,lo)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name+" "+la.toFixed(5)+","+lo.toFixed(5));
+// ---------- Google Places (live, never stored: Google's terms)
+const GKEY="AIzaSyDS3yI_lYUFAnl7saZZxFFgRwMPF3MxT6Q",GV={};let GLIB=null;
+function loadG(){if(GLIB)return GLIB;GLIB=new Promise((ok,no)=>{if(!/findkatta\.github\.io$/.test(location.hostname)&&!window.KATTA_GTEST){no(new Error("off-site"));return}
+  window.gm_authFailure=()=>no(new Error("auth"));window.__kg=()=>google.maps.importLibrary("places").then(ok,no);
+  const sc=document.createElement("script");sc.src=`https://maps.googleapis.com/maps/api/js?key=${GKEY}&v=weekly&loading=async&region=GB&language=en-GB&callback=__kg`;sc.async=true;sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc);
+  setTimeout(()=>no(new Error("timeout")),12000)});return GLIB}
+const GTYPE={pub:"pub",bar:"bar",night_club:"nightclub",restaurant:"restaurant"};
+async function fetchG(n){const h=HB[n],lib=await loadG();
+  const r=await lib.Place.searchNearby({fields:["id","displayName","rating","userRatingCount","priceLevel","regularOpeningHours","location","photos","googleMapsURI","primaryType","businessStatus"],
+    locationRestriction:{center:{lat:h[1],lng:h[2]},radius:750},includedPrimaryTypes:["pub","bar","restaurant","night_club"],maxResultCount:20,rankPreference:lib.SearchNearbyRankPreference?lib.SearchNearbyRankPreference.POPULARITY:"POPULARITY",region:"gb"});
+  return (r.places||[]).filter(p=>p.businessStatus!=="CLOSED_PERMANENTLY").map(p=>{const ph=p.photos&&p.photos[0];
+    return{id:p.id,n:p.displayName,r:p.rating,rc:p.userRatingCount,p:p.priceLevel,oh:p.regularOpeningHours,la:p.location.lat(),lo:p.location.lng(),uri:p.googleMapsURI,t:GTYPE[p.primaryType]||"restaurant",
+      ph:ph?{u:ph.getURI({maxWidth:200,maxHeight:200}),a:(ph.authorAttributions||[])[0]}:null}})}
+const PRICE={FREE:"Free",INEXPENSIVE:"£",MODERATE:"££",EXPENSIVE:"£££",VERY_EXPENSIVE:"££££"};
+const nrm=s=>(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/^the\s+/,"").replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
+function kmB(a,b,c,d){const x=(d-b)*Math.cos((a+c)*Math.PI/360),y=c-a;return Math.sqrt(x*x+y*y)*111.2}
+function gOpen(oh){if(!oh||!oh.periods||!oh.periods.length)return"";
+  const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/London"})),W=7*1440,t=now.getDay()*1440+now.getHours()*60+now.getMinutes(),hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+  let nextOpen=null;for(const p of oh.periods){if(!p.close)return"Open 24 hours";const o=p.open.day*1440+p.open.hour*60+p.open.minute;let c=p.close.day*1440+p.close.hour*60+p.close.minute;if(c<=o)c+=W;
+    for(const tt of[t,t+W])if(tt>=o&&tt<c)return`Open now · closes ${hm(c)}`;let d=o-t;if(d<0)d+=W;if(nextOpen===null||d<nextOpen.d)nextOpen={d,o}}
+  return nextOpen&&nextOpen.d<1440-(t%1440)?`Closed · opens ${hm(nextOpen.o)}`:"Closed now"}
+function mergeG(osm,gp){const used=new Set(),out=osm.map(v=>{const nv=nrm(v.n);let best=null;
+    for(const g of gp){if(used.has(g.id))continue;const ng=nrm(g.n),d=kmB(v.la,v.lo,g.la,g.lo);if(d<0.15&&ng&&nv&&(ng===nv||ng.includes(nv)||nv.includes(ng))&&(!best||d<best.d))best={g,d}}
+    if(best){used.add(best.g.id);return{...v,g:best.g}}return v});
+  gp.filter(g=>!used.has(g.id)).forEach(g=>out.push({n:g.n,t:g.t,la:g.la,lo:g.lo,o:"u",g}));return out}
+function gLine(g){if(!g)return"";const bits=[];if(g.r)bits.push(`<b class="gstar">★ ${g.r.toFixed(1)}</b>${g.rc?` <span class="small">(${g.rc.toLocaleString("en-GB")})</span>`:""}`);if(PRICE[g.p])bits.push(PRICE[g.p]);const o=gOpen(g.oh);if(o)bits.push(`<span class="${o.startsWith("Open")?"gopen":"gshut"}">${o}</span>`);
+  return bits.length?`<div class="gline">${bits.join(" · ")}</div>`:""}
+
 
 // ---------- hotspots
 const VIBES=["All","Pubs","Cocktails","Food","Live music","Late-night","Riverside"],REG=["Central","North","South","East","West"];
@@ -514,16 +543,17 @@ $("cmpGo").addEventListener("click",()=>{const hs=sel.map(n=>HB[n]);
 
 // ---------- area page
 const TYPES=[["all","All"],["pub","Pubs"],["bar","Bars"],["restaurant","Food"],["nightclub","Clubs"]],OWN=[["all","Everyone"],["i","Independents"],["c","Chains"],["g","Pub groups"]];
-let aT="all",aO="i",aC="",curArea=null;
+let aT="all",aO="i",aC="",aS="",curArea=null;
 $("aType").innerHTML=TYPES.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===aT}">${l}</button>`).join("");
 $("aOwn").innerHTML=OWN.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===aO}">${l}</button>`).join("");
 $("aType").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{aT=b.dataset.k;$("aType").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderArea()}));
 $("aOwn").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{aO=b.dataset.k;$("aOwn").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderArea()}));
 $("aCuis").addEventListener("change",e=>{aC=e.target.value;renderArea()});
+$("aSort").addEventListener("change",e=>{aS=e.target.value;renderArea()});
 const TL={pub:"Pub",bar:"Bar",restaurant:"Restaurant",nightclub:"Club",biergarten:"Beer garden"};
 const own=v=>v.o==="i"?`<span class="pill ind">Independent</span>`:v.o==="c"?`<span class="pill chn">Chain: ${esc(v.b)}</span>`:`<span class="pill grp">Pub group: ${esc(v.b)}</span>`;
 function areaMap(svg,h,vs,ts,z){z=z||1;view([[0,h[1]-0.008*z,h[2]-0.013*z],[0,h[1]+0.008*z,h[2]+0.013*z]],0.005);let g=baseMap();
-  (vs||[]).forEach(v=>{const x=X(v.lo),y=Y(v.la);if(inV(x,y))g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${v.o==="i"?"#FF4FA3":v.o==="c"?"#7DD3FC":"#FFB547"}" opacity=".85"/>`});
+  (vs||[]).forEach(v=>{const x=X(v.lo),y=Y(v.la);if(inV(x,y))g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${v.o==="i"?"#FF4FA3":v.o==="c"?"#7DD3FC":v.o==="u"?"#A9A3B8":"#FFB547"}" opacity=".85"/>`});
   (ts||[]).forEach(t=>{const x=X(t.lo),y=Y(t.la);if(inV(x,y))g+=`<rect x="${x-13}" y="${y-11}" width="26" height="22" rx="5" fill="${t.f==="no"?"#2FAE66":DAY()?"#3B4256":"#F5F2FF"}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="700" font-family="Inter,sans-serif" fill="${t.f==="no"||DAY()?"#FFFFFF":"#15131A"}">WC</text>`});
   const x=X(h[2]),y=Y(h[1]);g+=h[0]==="you"?`<circle cx="${x}" cy="${y}" r="20" fill="#FF4FA3" opacity=".25"/><circle cx="${x}" cy="${y}" r="9" fill="#FF4FA3" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y-18}" text-anchor="middle" font-size="16" font-weight="800" font-family="Inter,sans-serif" fill="#FF4FA3">You</text>`:`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${DAY()?"#3D6B00":"#C6FF3D"}" stroke-width="4"/>`;$(svg).innerHTML=g}
 function renderArea(){const n=curArea,h=HB[n];if(!h)return;
@@ -531,15 +561,20 @@ function renderArea(){const n=curArea,h=HB[n];if(!h)return;
   if(people.length){const s=score(h);$("aGang").innerHTML=`<div class="card" style="margin-top:12px"><b>Your gang:</b> longest ${s.max} min · average ${Math.round(s.avg)} min<div class="small">${people.map((p,j)=>`${esc(p.l)} ${isEst(p.s,h)?"~":""}${s.t[j]} min`).join(" · ")}</div></div>`}else $("aGang").innerHTML="";
   const d=VENL[n]&&VENL[n].d;
   if(!VENL[n]){VENL[n]={p:fetchVenues(n).then(x=>{VENL[n].d=x;if(curArea===n)renderArea()}).catch(()=>{VENL[n].err=1;if(curArea===n)renderArea()})}}
+  if(!GV[n]){GV[n]={};fetchG(n).then(x=>{GV[n].d=x;if(curArea===n)renderArea()}).catch(e=>{GV[n].err=e.message;if(curArea===n)renderArea()})}
   if(!d&&!VENL[n].err){areaMap("amap",h,[],[]);$("aStats").innerHTML="";$("aCuis").hidden=true;$("aList").innerHTML=`<div class="tstat"><span class="spin"></span> Finding pubs, bars and restaurants in ${esc(n)}…</div>`;return}
   if(!d){areaMap("amap",h,[],[]);$("aStats").innerHTML="";$("aList").innerHTML=`<div class="card"><b>Couldn't load venues right now.</b><p class="small" style="margin:6px 0 10px">Meanwhile, search the area on Google Maps:</p><div class="seg">${["pubs","bars","restaurants"].map(q=>`<a class="pill" style="padding:8px 12px" href="${gm(q,n)}" target="_blank" rel="noopener">${q} ↗</a>`).join("")}</div></div>`;$("aCuis").hidden=true;return}
   const all=d.v;let i=0,c=0,gp=0;all.forEach(v=>v.o==="i"?i++:v.o==="c"?c++:gp++);
   $("aStats").innerHTML=`<div><b style="color:var(--pink)">${i}</b><span class="small">Independents</span></div><div><b style="color:var(--sky)">${c}</b><span class="small">Chains</span></div><div><b style="color:var(--amber)">${gp}</b><span class="small">Pub groups</span></div>`;
   const cu=[...new Set(all.filter(v=>v.t==="restaurant"&&v.c).flatMap(v=>v.c.split(";").map(x=>x.trim())))].filter(Boolean).sort();
   $("aCuis").hidden=!(aT==="restaurant"||aT==="all")||!cu.length;$("aCuis").innerHTML=`<option value="">Any cuisine</option>`+cu.map(x=>`<option value="${esc(x)}" ${x===aC?"selected":""}>${esc(x.replace(/_/g," "))}</option>`).join("");
-  const list=all.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten"))&&(aO==="all"||v.o===aO)&&(!aC||(v.c||"").split(";").map(x=>x.trim()).includes(aC)));
+  const gd=GV[n]&&GV[n].d,merged=gd?mergeG(all,gd):all;
+  const list=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten"))&&(aO==="all"||v.o===aO)&&(!aC||(v.c||"").split(";").map(x=>x.trim()).includes(aC)));
+  if(aS!=="rated")list.sort((a,b)=>kmB(h[1],h[2],a.la,a.lo)-kmB(h[1],h[2],b.la,b.lo));
+  if(aS==="rated")list.sort((a,b)=>((b.g&&b.g.r?b.g.r*(1-1/Math.sqrt((b.g.rc||0)+2)):0)-(a.g&&a.g.r?a.g.r*(1-1/Math.sqrt((a.g.rc||0)+2)):0)));
+  $("aSort").hidden=!gd;$("aGoog").innerHTML=gd?`★ ratings, prices and opening hours from <b>Google Maps</b>`:"";
   areaMap("amap",h,list,d.t);
-  $("aList").innerHTML=list.slice(0,80).map((v,k)=>`<div class="card vc"><a class="vlink" href="${gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><h3>${esc(v.n)} <span class="ext">↗</span></h3><div class="meta">${own(v)}<span class="pill">${TL[v.t]||esc(v.t)}</span>${v.c?`<span class="pill">${esc(v.c.replace(/_/g," ").replace(/;/g,", "))}</span>`:""}${v.w==="yes"?`<span class="pill">Step-free</span>`:""}${v.os?`<span class="pill">Outdoor seats</span>`:""}${v.vg?`<span class="pill">Vegan options</span>`:""}</div>${v.h?`<div class="small" style="margin-top:6px">${esc(hrs(v.h))}</div>`:""}</a>${heart({type:TL[v.t]||"Place",name:v.n,area:n,la:v.la,lo:v.lo})}</div>`).join("")||`<div class="card small">Nothing matches these filters here. Try "Everyone".</div>`;
+  $("aList").innerHTML=list.slice(0,80).map((v,k)=>`<div class="card vc">${v.g&&v.g.ph?`<a class="vph" href="${v.g.uri||gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><img src="${esc(v.g.ph.u)}" alt="" loading="lazy" width="72" height="72">${v.g.ph.a?`<span title="Photo: ${esc(v.g.ph.a.displayName)}">© ${esc(v.g.ph.a.displayName)}</span>`:""}</a>`:""}<a class="vlink" href="${v.g&&v.g.uri?v.g.uri:gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><h3>${esc(v.n)} <span class="ext">↗</span></h3>${gLine(v.g)}<div class="meta">${v.o==="u"?"":own(v)}<span class="pill">${TL[v.t]||esc(v.t)}</span>${v.c?`<span class="pill">${esc(v.c.replace(/_/g," ").replace(/;/g,", "))}</span>`:""}${v.w==="yes"?`<span class="pill">Step-free</span>`:""}${v.os?`<span class="pill">Outdoor seats</span>`:""}${v.vg?`<span class="pill">Vegan options</span>`:""}</div>${v.h?`<div class="small" style="margin-top:6px">${esc(hrs(v.h))}</div>`:""}</a>${heart({type:TL[v.t]||"Place",name:v.n,area:n,la:v.la,lo:v.lo})}</div>`).join("")||`<div class="card small">Nothing matches these filters here. Try "Everyone".</div>`;
   bindHearts($("aList"));
   $("aMore").textContent=list.length>80?`Showing 80 of ${list.length}. Narrow it down with the filters.`:"";
 }
