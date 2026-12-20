@@ -494,7 +494,17 @@ async function fetchVenues(n){const h=HB[n],key="katta-ven-"+slug(n);
     const out={v,t:[]};try{localStorage.setItem(key,JSON.stringify({at:Date.now(),d:out}))}catch(_){}return out}catch(_){}}
   throw new Error("unavailable")}
 const OVP=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
-const gmp=(name,la,lo)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name+" "+la.toFixed(5)+","+lo.toFixed(5));
+const gmp=(name,la,lo)=>"https://www.google.com/maps/search/"+encodeURIComponent(name).replace(/%20/g,"+")+"/@"+la.toFixed(5)+","+lo.toFixed(5)+",18z";
+// Open the exact Google place: an IDs-only Text Search (free, nothing stored) inside a ~150 m box
+const PIDC={};
+async function gPlaceId(name,la,lo){const k=name+"|"+la+"|"+lo;if(k in PIDC)return PIDC[k];const lib=await loadG(),d=0.0014;
+  const r=await lib.Place.searchByText({textQuery:name,fields:["id"],maxResultCount:1,locationRestriction:{south:la-d,west:lo-d*1.6,north:la+d,east:lo+d*1.6},region:"gb"});
+  return PIDC[k]=(r.places&&r.places[0]&&r.places[0].id)||null}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="https://www.google.com/maps/search/"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const m=a.href.match(/maps\/search\/([^/]+)\/@(-?[\d.]+),(-?[\d.]+)/);if(!m||!/findkatta\.github\.io$/.test(location.hostname)&&!window.KATTA_GTEST)return;
+  e.preventDefault();const name=decodeURIComponent(m[1].replace(/\+/g," ")),la=+m[2],lo=+m[3],w=window.open("about:blank","_blank");
+  const go=u=>{if(w&&!w.closed)w.location.href=u;else location.href=u};
+  Promise.race([gPlaceId(name,la,lo),new Promise(r=>setTimeout(()=>r(null),4000))]).then(id=>go(id?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name)+"&query_place_id="+id:a.href),()=>go(a.href))});
 // ---------- Google Places (live, never stored: Google's terms)
 const GKEY="AIzaSyDS3yI_lYUFAnl7saZZxFFgRwMPF3MxT6Q",GV={};let GLIB=null;
 function loadG(){if(GLIB)return GLIB;GLIB=new Promise((ok,no)=>{if(!/findkatta\.github\.io$/.test(location.hostname)&&!window.KATTA_GTEST){no(new Error("off-site"));return}
