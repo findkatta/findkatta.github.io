@@ -562,18 +562,20 @@ function renderArea(){const n=curArea,h=HB[n];if(!h)return;
   const d=VENL[n]&&VENL[n].d;
   if(!VENL[n]){VENL[n]={p:fetchVenues(n).then(x=>{VENL[n].d=x;if(curArea===n)renderArea()}).catch(()=>{VENL[n].err=1;if(curArea===n)renderArea()})}}
   if(!GV[n]){GV[n]={};fetchG(n).then(x=>{GV[n].d=x;if(curArea===n)renderArea()}).catch(e=>{GV[n].err=e.message;if(curArea===n)renderArea()})}
+  const gOnly=!d&&VENL[n].err&&GV[n]&&GV[n].d;
   if(!d&&!VENL[n].err){areaMap("amap",h,[],[]);$("aStats").innerHTML="";$("aCuis").hidden=true;$("aList").innerHTML=`<div class="tstat"><span class="spin"></span> Finding pubs, bars and restaurants in ${esc(n)}…</div>`;return}
-  if(!d){areaMap("amap",h,[],[]);$("aStats").innerHTML="";$("aList").innerHTML=`<div class="card"><b>Couldn't load venues right now.</b><p class="small" style="margin:6px 0 10px">Meanwhile, search the area on Google Maps:</p><div class="seg">${["pubs","bars","restaurants"].map(q=>`<a class="pill" style="padding:8px 12px" href="${gm(q,n)}" target="_blank" rel="noopener">${q} ↗</a>`).join("")}</div></div>`;$("aCuis").hidden=true;return}
-  const all=d.v;let i=0,c=0,gp=0;all.forEach(v=>v.o==="i"?i++:v.o==="c"?c++:gp++);
+  if(!d&&GV[n]&&!GV[n].d&&!GV[n].err){areaMap("amap",h,[],[]);$("aList").innerHTML=`<div class="tstat"><span class="spin"></span> Finding pubs, bars and restaurants in ${esc(n)}…</div>`;return}
+  if(!d&&!gOnly){areaMap("amap",h,[],[]);$("aStats").innerHTML="";$("aList").innerHTML=`<div class="card"><b>Couldn't load venues right now.</b><p class="small" style="margin:6px 0 10px">Meanwhile, search the area on Google Maps:</p><div class="seg">${["pubs","bars","restaurants"].map(q=>`<a class="pill" style="padding:8px 12px" href="${gm(q,n)}" target="_blank" rel="noopener">${q} ↗</a>`).join("")}</div></div>`;$("aCuis").hidden=true;return}
+  const all=gOnly?[]:d.v;$("aOwn").hidden=!!gOnly;$("aStats").hidden=!!gOnly;let i=0,c=0,gp=0;all.forEach(v=>v.o==="i"?i++:v.o==="c"?c++:gp++);
   $("aStats").innerHTML=`<div><b style="color:var(--pink)">${i}</b><span class="small">Independents</span></div><div><b style="color:var(--sky)">${c}</b><span class="small">Chains</span></div><div><b style="color:var(--amber)">${gp}</b><span class="small">Pub groups</span></div>`;
   const cu=[...new Set(all.filter(v=>v.t==="restaurant"&&v.c).flatMap(v=>v.c.split(";").map(x=>x.trim())))].filter(Boolean).sort();
   $("aCuis").hidden=!(aT==="restaurant"||aT==="all")||!cu.length;$("aCuis").innerHTML=`<option value="">Any cuisine</option>`+cu.map(x=>`<option value="${esc(x)}" ${x===aC?"selected":""}>${esc(x.replace(/_/g," "))}</option>`).join("");
   const gd=GV[n]&&GV[n].d,merged=gd?mergeG(all,gd):all;
-  const list=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten"))&&(aO==="all"||v.o===aO)&&(!aC||(v.c||"").split(";").map(x=>x.trim()).includes(aC)));
+  const list=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten"))&&(gOnly||aO==="all"||v.o===aO)&&(!aC||(v.c||"").split(";").map(x=>x.trim()).includes(aC)));
   if(aS!=="rated")list.sort((a,b)=>kmB(h[1],h[2],a.la,a.lo)-kmB(h[1],h[2],b.la,b.lo));
   if(aS==="rated")list.sort((a,b)=>((b.g&&b.g.r?b.g.r*(1-1/Math.sqrt((b.g.rc||0)+2)):0)-(a.g&&a.g.r?a.g.r*(1-1/Math.sqrt((a.g.rc||0)+2)):0)));
-  $("aSort").hidden=!gd;$("aGoog").innerHTML=gd?`★ ratings, prices and opening hours from <b>Google Maps</b>`:"";
-  areaMap("amap",h,list,d.t);
+  $("aSort").hidden=!gd;$("aGoog").innerHTML=gd?(gOnly?`Showing Google's most popular spots here (independent and chain labels are unavailable right now). `:"")+`★ ratings, prices and opening hours from <b>Google Maps</b>`:"";
+  areaMap("amap",h,list,gOnly?[]:d.t);
   $("aList").innerHTML=list.slice(0,80).map((v,k)=>`<div class="card vc">${v.g&&v.g.ph?`<a class="vph" href="${v.g.uri||gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><img src="${esc(v.g.ph.u)}" alt="" loading="lazy" width="72" height="72">${v.g.ph.a?`<span title="Photo: ${esc(v.g.ph.a.displayName)}">© ${esc(v.g.ph.a.displayName)}</span>`:""}</a>`:""}<a class="vlink" href="${v.g&&v.g.uri?v.g.uri:gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><h3>${esc(v.n)} <span class="ext">↗</span></h3>${gLine(v.g)}<div class="meta">${v.o==="u"?"":own(v)}<span class="pill">${TL[v.t]||esc(v.t)}</span>${v.c?`<span class="pill">${esc(v.c.replace(/_/g," ").replace(/;/g,", "))}</span>`:""}${v.w==="yes"?`<span class="pill">Step-free</span>`:""}${v.os?`<span class="pill">Outdoor seats</span>`:""}${v.vg?`<span class="pill">Vegan options</span>`:""}</div>${v.h?`<div class="small" style="margin-top:6px">${esc(hrs(v.h))}</div>`:""}</a>${heart({type:TL[v.t]||"Place",name:v.n,area:n,la:v.la,lo:v.lo})}</div>`).join("")||`<div class="card small">Nothing matches these filters here. Try "Everyone".</div>`;
   bindHearts($("aList"));
   $("aMore").textContent=list.length>80?`Showing 80 of ${list.length}. Narrow it down with the filters.`:"";
