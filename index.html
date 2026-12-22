@@ -734,18 +734,33 @@ function tick(){const d=new Date(),h=d.getHours();let t=TOD[3];for(const x of TO
     $("wx").title=`Feels like ${Math.round(WX.feels)}° · wind ${Math.round(WX.wind)} km/h · weather by Open-Meteo`}
   else{delete document.documentElement.dataset.wx;buildSky("clear",["morning","afternoon"].includes(t[1]));$("wx").innerHTML=`<span><b>${t[2]} in London</b><br>${hm}</span><svg viewBox="0 0 24 24" fill="none" stroke="${t[3]}" stroke-width="2" stroke-linecap="round" aria-hidden="true">${t[4]}</svg>`}}
 async function loadWx(){let d=null;
-  try{const c=JSON.parse(localStorage.getItem("katta-wx")||"null");if(c&&Date.now()-c.at<15*60000)d=c.d}catch(_){}
-  if(!d){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&forecast_hours=12&timezone=Europe%2FLondon");if(!r.ok)throw 0;d=await r.json();try{localStorage.setItem("katta-wx",JSON.stringify({at:Date.now(),d}))}catch(_){}}catch(_){}}
+  try{const c=JSON.parse(localStorage.getItem("katta-wx2")||"null");if(c&&Date.now()-c.at<15*60000)d=c.d}catch(_){}
+  if(!d){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_gusts_10m,uv_index,is_day&forecast_hours=12&timezone=Europe%2FLondon");if(!r.ok)throw 0;d=await r.json();try{localStorage.setItem("katta-wx2",JSON.stringify({at:Date.now(),d}))}catch(_){}}catch(_){}}
   if(d&&d.current){const cu=d.current;WX={temp:cu.temperature_2m,feels:cu.apparent_temperature,code:cu.weather_code,day:cu.is_day===1,wind:cu.wind_speed_10m,hourly:d.hourly};}
   tick();brolly();if(typeof wxNote==="function")wxNote();}
 function brolly(){const el=$("brolly");if(!WX||!WX.hourly){el.hidden=true;return}
-  const hr=WX.hourly,n=hr.time.length;let first=-1,mx=0;for(let i=0;i<n;i++){const v=hr.precipitation_probability[i]||0;if(v>mx)mx=v;if(first<0&&v>=50)first=i}
-  const t=hr.temperature_2m,lo=Math.round(Math.min(...t)),hi=Math.round(Math.max(...t));const end=hr.time[n-1].slice(11,16);
-  let ic,head,sub,wet=false;
-  if(first>=0){wet=true;ic="rain";head=first===0?"Bring a brolly: it's raining or about to":`Bring a brolly: rain likely from ${hr.time[first].slice(11,16)}`;sub=`Up to ${mx}% chance of rain · ${lo}–${hi}° until ${end}`}
-  else if(mx>=25){ic="part";head="Maybe pack a brolly, just in case";sub=`Small chance of showers (up to ${mx}%) · ${lo}–${hi}° until ${end}`}
-  else{ic=hi>=18?"sun":"cloud";head="No brolly needed";sub=`Dry until ${end} · ${lo}–${hi}°${hi<=5?" · wrap up warm":""}`}
-  el.className="brolly"+(wet?" wet":"");el.innerHTML=`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="${wet?"#4FA3E0":"currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WXI[ic]}</svg><span><b>${head}</b><small>${sub}</small></span>`;el.hidden=false}
+  const hr=WX.hourly,n=hr.time.length,A=k=>(hr[k]||[]).map(v=>v==null?0:v),T=A("temperature_2m"),F=hr.apparent_temperature?A("apparent_temperature"):T,P=A("precipitation_probability"),C=A("weather_code"),G=A("wind_gusts_10m"),U=A("uv_index"),D=hr.is_day?A("is_day"):T.map(()=>1);
+  const R=x=>Math.round(x),hm=i=>hr.time[i].slice(11,16),end=hm(n-1),lo=R(Math.min(...T)),hi=R(Math.max(...T)),flo=R(Math.min(...F)),pmax=Math.max(...P),gmax=R(Math.max(...G)),uv=Math.max(...U.map((u,i)=>D[i]?u:0));
+  const firstI=f=>{for(let i=0;i<n;i++)if(f(i))return i;return -1},rainAt=firstI(i=>P[i]>=50),showerAt=firstI(i=>P[i]>=25),stormAt=firstI(i=>C[i]>=95),snowAt=firstI(i=>(C[i]>=71&&C[i]<=77)||C[i]===85||C[i]===86),fogAt=firstI(i=>C[i]===45||C[i]===48);
+  const when=i=>i<=0?"now":"from "+hm(i),pick=a=>a[new Date().getHours()%a.length],night=!D[0];
+  let ic,head,extra="",wet=false;
+  if(stormAt>=0){ic="storm";wet=true;head=pick([`Thunder ${when(stormAt)}. Stay in and call it a lock-in.`,`Storm warning ${when(stormAt)}. Zeus is having a worse night than you.`])}
+  else if(snowAt>=0){ic="snow";head=pick([`Snow ${when(snowAt)}! Find a pub with a fire and never leave.`,`It's snowing ${when(snowAt)}. Trains will panic, so plan the way home.`])}
+  else if(rainAt>=0&&pmax>=75){ic="rain";wet=true;head=pick([`Bring a brolly: it's going to chuck it down ${when(rainAt)}.`,`Proper rain ${when(rainAt)}. Indoors, or arrive looking like a drowned rat.`])}
+  else if(rainAt>=0){ic="rain";wet=true;head=pick([`Bring a brolly: rain likely ${when(rainAt)}.`,`Rain ${when(rainAt)}. Classic London, act surprised.`])}
+  else if(fogAt>=0){ic="fog";head=pick(["Foggy out there. Very Sherlock. Stick together.","Pea-souper alert. If you lose a mate, check the nearest pub."])}
+  else if(gmax>=55){ic="cloud";head=pick([`Gusts up to ${gmax} km/h. Leave the brolly, it'll only flip inside out.`,`Blowy one (${gmax} km/h gusts). Hold on to your hat and your pint.`])}
+  else if(hi>=32){ic="sun";head=pick([`Scorcher: ${hi}°. Sunscreen, water, and shade before your third pint.`,`${hi}°! London isn't built for this. Find air-con or a river.`])}
+  else if(hi>=27){ic="sun";head=pick([`Hot one: ${hi}°. Beer gardens are a battlefield, get there early.`,`${hi}° and sunny. Wear sunscreen, nobody fancies a lobster.`])}
+  else if(uv>=6&&!night){ic="sun";head=pick([`UV is high (${R(uv)}). Sunscreen before your first pint.`,`Strong sun today (UV ${R(uv)}). Sunglasses on, main-character energy.`])}
+  else if(flo<=0){ic=night?"moon":"cloud";head=pick([`Freezing tonight: feels like ${flo}°. Coat, scarf, gloves, the lot.`,`Feels like ${flo}°. Cover up extra, nobody's sharing a jacket.`])}
+  else if(flo<=6){ic=night?"moon":"cloud";head=pick([`Nippy out: feels like ${flo}°. Cover up extra tonight.`,`Feels like ${flo}°. Layers now, regrets never.`])}
+  else if(hi>=20){ic="sun";head=pick([`Lovely out (${hi}°). Beer garden weather, don't waste it indoors.`,`${hi}° and dry. Terrace, rooftop, riverside: pick one.`])}
+  else{ic=night?"moon":"cloud";head=pick(["Dry all evening. Leave the brolly at home.","No rain on the radar. Your hair is safe tonight."])}
+  if(!wet&&showerAt>=0&&ic!=="snow"&&ic!=="storm")extra=` Small chance of a shower ${when(showerAt)}, so maybe pack a brolly.`;
+  if(wet&&flo<=6)extra=` And it feels like ${flo}°, so wrap up.`;
+  const sub=[lo===hi?`${hi}°`:`${lo}–${hi}°`,flo<lo-1?`feels like ${flo}°`:"",pmax>=20?`up to ${pmax}% chance of ${snowAt>=0?"snow":"rain"}`:"dry",gmax>=40?`gusts ${gmax} km/h`:"",uv>=3&&!night?`UV ${R(uv)}`:""].filter(Boolean).join(" · ")+` · until ${end}`;
+  el.className="brolly"+(wet?" wet":"");el.innerHTML=`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="${wet?"#4FA3E0":"currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WXI[ic]}</svg><span><b>${head}</b>${extra?`<small style="display:block">${extra.trim()}</small>`:""}<small>${sub}</small></span>`;el.hidden=false}
 function wxNote(){const el=$("wxNote");if(!el)return;if(!WX||!WX.hourly){el.hidden=true;return}
   const hr=WX.hourly,n=Math.min(5,hr.time.length);let mx=0,at=0;for(let i=0;i<n;i++){if((hr.precipitation_probability[i]||0)>mx){mx=hr.precipitation_probability[i];at=i}}
   const temps=hr.temperature_2m.slice(0,n),lo=Math.round(Math.min(...temps)),hi=Math.round(Math.max(...temps));const when=hr.time[at].slice(11,16);
