@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Katta</title>
-<meta name="claude:search" content="Katta, a London meetup planner for friend groups. Find the fairest midpoint from everyone's station using TfL journey times, browse hangout hotspots, compare two or three areas, see independent pubs, bars and restaurants versus chains, find public toilets nearby, and get tips for getting home safe. Dark night-out look with lime and pink, a menu, and maps, like a meet-in-the-middle and nightlife guide app.">
+<meta name="claude:search" content="Katta, a London meetup planner for friend groups. Find the fairest midpoint from everyone's station using TfL journey times, browse hangout hotspots, compare two or three areas, see independent pubs, bars and restaurants versus chains with Google ratings, and get cheeky weather and night-out tips. Dark night-out look with lime and pink, a menu, and maps, like a meet-in-the-middle and nightlife guide app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -87,14 +87,15 @@ main{max-width:760px;margin:0 0 0 calc(220px + max(0px,(100vw - 220px - 760px)/2
 .sxg{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}.sxg span{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--card);display:inline-flex;align-items:center;gap:5px}.sxg i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .side .hl{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-size:14px;border-radius:10px}.side .hl small{white-space:nowrap;color:var(--soft);font-weight:400;font-size:12px}
 .tip{display:block;width:100%;text-align:left;border:0;cursor:pointer;font-size:13px;color:var(--soft);background:var(--card);border-radius:12px;padding:10px 12px;line-height:1.45}.tip small{display:block;margin-top:6px;font-size:11px;opacity:.7}
-.mx{display:none}.kdet{margin-top:10px;background:var(--card);border-radius:14px;padding:10px 14px}.kdet summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}.kdet[open] summary{margin-bottom:8px}.know{display:grid;gap:10px}.kx{display:flex;gap:10px;align-items:flex-start}.kx p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--soft)}.kd{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
+.mx{display:none}#aStats{display:none!important}.seg .cnt{margin-left:7px;font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--ink)}.seg .cnt:empty{display:none}.seg button[aria-pressed=true] .cnt{background:rgba(0,0,0,.18);color:inherit}
+.kdet{margin-top:10px;background:var(--card);border-radius:14px;padding:10px 14px}.kdet summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}.kdet[open] summary{margin-bottom:8px}.know{display:grid;gap:10px}.kx{display:flex;gap:10px;align-items:flex-start}.kx p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--soft)}.kd{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
 .mtipb{display:none}.tippop{position:fixed;left:84px;right:12px;top:96px;z-index:60;background:var(--card);color:var(--ink);border:2px solid var(--lime);border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}.tippop b{color:var(--lime);font-size:13px}.tippop p{margin:6px 0 12px;font-size:16px;line-height:1.4;font-weight:600}.tippop div{display:flex;gap:8px}.tippop button{min-height:40px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700;padding:0 14px;cursor:pointer}.tippop #tipNext{background:var(--lime);border-color:var(--lime);color:#15131A}
 
 html.soff .side{transform:translateX(-105%);visibility:hidden}
 html.soff main{margin:0 auto!important;max-width:820px}
 @media(max-width:700px){html.soff main{margin-left:0!important;padding:14px 14px 40px!important}}
 @media(max-width:700px){.mx{display:block;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}.mxh{font-size:13px;font-weight:700;color:var(--soft);margin:12px 0 8px}.mxl{display:grid;gap:6px}.mxl a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;min-height:48px}.mxl small{color:var(--soft);font-weight:400;font-size:13px;white-space:nowrap}
-.sx{display:none}.side a[data-v=toilets],.side a[data-v=safe]{display:none}.mtipb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px;font-size:11px;font-weight:600;line-height:1.15;border:0;border-radius:14px;background:transparent;color:var(--soft);cursor:pointer;font-family:inherit}.mtipb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mtipb[aria-expanded=true]{background:var(--card);color:var(--lime)}.side{width:74px;padding:10px 6px;gap:4px}.side a{flex-direction:column;gap:3px;padding:10px 2px;font-size:11px;text-align:center;line-height:1.15}main{margin-left:74px!important;padding:14px 10px 40px!important}}
+.sx{display:none}.mtipb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px;font-size:11px;font-weight:600;line-height:1.15;border:0;border-radius:14px;background:transparent;color:var(--soft);cursor:pointer;font-family:inherit}.mtipb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mtipb[aria-expanded=true]{background:var(--card);color:var(--lime)}.side{width:74px;padding:10px 6px;gap:4px}.side a{flex-direction:column;gap:3px;padding:10px 2px;font-size:11px;text-align:center;line-height:1.15}main{margin-left:74px!important;padding:14px 10px 40px!important}}
 </style>
 <header class="top"><div class="in">
   <button class="stog" id="stog" aria-label="Hide menu" aria-expanded="true" aria-controls="sideNav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path id="stogA" d="M15.5 10l-2 2 2 2"/></svg></button>
@@ -105,8 +106,6 @@ html.soff main{margin:0 auto!important;max-width:820px}
   <a href="#find" data-v="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg><span>Find katta<b style="color:var(--pink)">.</b></span></a>
   <a href="#hotspots" data-v="hotspots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span>Hotspots</span></a>
   <a href="#saved" data-v="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.3-1.2C5.6 14.7 2.5 11.9 2.5 8.4 2.5 5.6 4.7 3.5 7.4 3.5c1.6 0 3.2.8 4.6 2.2 1.4-1.4 3-2.2 4.6-2.2 2.7 0 4.9 2.1 4.9 4.9 0 3.5-3.1 6.3-8.2 10.9z"/></svg><span>Saved</span></a>
-  <a href="#toilets" data-v="toilets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Inter,sans-serif" fill="currentColor" stroke="none">WC</text></svg><span>Wee Time</span></a>
-  <a href="#safe" data-v="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg><span>Safety</span></a>
   <button class="mtipb" id="mTipB" aria-expanded="false" aria-controls="tipPop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Katta tip</span></button>
   <a href="#about" data-v="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>About</span></a>
   <div class="sx">
@@ -285,55 +284,28 @@ table.cmp .best{color:var(--lime);font-weight:700}
 <p id="aBlurb" style="color:var(--soft);margin:6px 0 8px"></p>
 <div id="aTags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
 <div id="aGang"></div>
-<div class="map" style="margin-top:14px"><svg id="amap" viewBox="0 0 800 460" role="img" aria-label="Map of venues and toilets in this area"></svg></div>
-<p class="small" style="margin:6px 0 0">Pink: independents · blue: chains · amber: pub groups · WC: public toilets</p>
-<details class="kdet"><summary>What do Independent, Pub group and Chain mean?</summary><div class="know">
-<div class="kx"><b class="kd" style="background:#FF4FA3"></b><div><b>Independent</b><p>Owned and run by its own people, not part of a bigger company. Usually one site or a handful. Often a <i>free house</i>: it picks its own beers, menu and vibe, and your money stays local.</p></div></div>
-<div class="kx"><b class="kd" style="background:#FFB547"></b><div><b>Pub group</b><p>A company that owns lots of pubs, like Greene King, Fuller's, Young's, Samuel Smith or Mitchells &amp; Butlers (Nicholson's). Each pub often keeps its own name and look, so it can pass for an independent. Many are <i>tied</i>: they must buy beer from the owner, so the taps look similar from pub to pub.</p></div></div>
-<div class="kx"><b class="kd" style="background:#2BA8E0"></b><div><b>Chain</b><p>Same brand, same menu, many sites: think Wetherspoon, All Bar One, Nando's or Wagamama. Predictable, often cheaper, and easy to book for a big group.</p></div></div>
+<div class="map" style="margin-top:14px"><svg id="amap" viewBox="0 0 800 460" role="img" aria-label="Map of venues in this area"></svg></div>
+<p class="small" style="margin:6px 0 0">Pink: indie gems · blue: big names · amber: pub empires</p>
+<details class="kdet"><summary>What are Indie gems, Big names and Pub empires?</summary><div class="know">
+<div class="kx"><b class="kd" style="background:#FF4FA3"></b><div><b>💎 Indie gems (independents)</b><p>Owned and run by its own people, not part of a bigger company. Usually one site or a handful. Often a <i>free house</i>: it picks its own beers, menu and vibe, and your money stays local.</p></div></div>
+<div class="kx"><b class="kd" style="background:#FFB547"></b><div><b>🏰 Pub empires (pub groups)</b><p>A company that owns lots of pubs, like Greene King, Fuller's, Young's, Samuel Smith or Mitchells &amp; Butlers (Nicholson's). Each pub often keeps its own name and look, so it can pass for an independent. Many are <i>tied</i>: they must buy beer from the owner, so the taps look similar from pub to pub.</p></div></div>
+<div class="kx"><b class="kd" style="background:#2BA8E0"></b><div><b>🍔 Big names (chains)</b><p>Same brand, same menu, many sites: think Wetherspoon, All Bar One, Nando's or Wagamama. Predictable, often cheaper, and easy to book for a big group.</p></div></div>
 <div class="kx"><b class="kd" style="background:#A9A3B8"></b><div><b>Likely independent</b><p>When the full venue list is slow to load, Katta shows Google's popular spots and guesses from a list of known chain names. Usually right, sometimes not.</p></div></div>
 <p class="small" style="margin:8px 0 0">How Katta knows: brand and operator details from OpenStreetMap, mapped by volunteers. If something's wrong there, it's wrong here too.</p>
 </div></details>
 <div class="stats" id="aStats"></div>
 <div class="seg" id="aType"></div>
 <div class="seg" id="aOwn" style="margin-top:8px"></div>
+<p class="small" id="aOwnH" style="margin:6px 0 0"></p>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="aCuis" aria-label="Cuisine" style="min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px"></select><select id="aSort" aria-label="Sort" hidden style="min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px"><option value="">Sort: nearest first</option><option value="rated">Sort: top rated</option></select></div>
 <div class="small" id="aGoog" style="margin-top:8px"></div>
 <div class="vlist" id="aList"></div>
 <p class="small" id="aMore"></p>
 </section>
 
-<!-- TOILETS -->
-<section id="v-toilets" hidden>
-<style>
-.tbar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 10px}
-.tbar label{flex:1 1 220px}
-.tbar select{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;margin-top:6px}
-.tbar button{min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--pink);background:transparent;color:var(--ink);font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
-.tc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start}
-.tc .wc{width:40px;height:40px;border-radius:12px;background:var(--card2,#2E2A3A);display:grid;place-items:center;font-weight:800;font-size:13px;grid-row:1/4;color:var(--ink)}
-.tc .wc.free{background:#1E5B3A;color:#C9F7DA}
-.tc h3{font-size:16px;font-family:Inter,sans-serif;letter-spacing:0}
-.tc .meta{display:flex;flex-wrap:wrap;gap:6px}
-.tc .go{grid-column:3;grid-row:1/4;align-self:center;font-weight:700;font-size:14px;text-decoration:none;padding:9px 12px;border:2px solid var(--line);border-radius:12px;color:var(--ink);white-space:nowrap}
-.tstat{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
-.spin{width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--pink);border-radius:50%;animation:sp 0.8s linear infinite!important}
-@keyframes sp{to{transform:rotate(360deg)}}
-</style>
-<h1 style="font-size:clamp(28px,6vw,38px)">Wee time?</h1>
-<p class="small" style="font-size:15px;margin:6px 0 4px">Public toilets near you or near any hotspot, for when nature calls.</p>
-<div class="tbar">
-  <label class="small" for="tArea">Near a hotspot<select id="tArea"></select></label>
-  <button id="tMe" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Near me</button>
-</div>
-<div class="seg" id="tF"></div>
-<div class="map" style="margin-top:12px"><svg id="tmap" viewBox="0 0 800 460" role="img" aria-label="Map of public toilets nearby"></svg></div>
-<div class="tstat" id="tStat"></div>
-<div class="vlist" id="tList" style="display:grid;gap:10px;margin-top:12px"></div>
-<p class="small" style="margin-top:12px">Toilet data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, live via Overpass. Hours and charges change, so check signs on the day. Something wrong? <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">Fix it on OpenStreetMap ↗</a></p>
-</section>
 
-<!-- SAVED -->
+
+<!-- ABOUT -->
 <section id="v-saved" hidden>
 <h1 style="font-size:clamp(28px,6vw,38px)">Saved spots</h1>
 <p class="small" style="font-size:15px;margin:6px 0 12px">Places the gang loved, for next time. Tap the heart on any pub, bar, restaurant or hotspot to save it here.</p>
@@ -342,42 +314,19 @@ table.cmp .best{color:var(--lime);font-weight:700}
 <p class="small" style="margin-top:12px">Saved on this phone only. Nothing is sent anywhere.</p>
 </section>
 
-<!-- SAFE -->
-<section id="v-safe" hidden>
-<style>
-.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
-.st{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--line);color:var(--ink);text-decoration:none}
-a.st:hover{border-color:var(--pink)}
-.st svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.st b{display:block;font-size:16px}.st span{font-size:13.5px;color:var(--soft)}
-.st.sos{background:#E0161E;border-color:#E0161E;color:#fff}.st.sos span{color:#FFE1E1}
-</style>
-<h1 style="font-size:clamp(28px,6vw,38px)">Get home safe</h1>
-<p class="small" style="font-size:15px;margin:6px 0 0">Six quick things. Tap to act.</p>
-<div class="sg">
-  <a class="st sos" href="tel:999"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><div><b>Emergency: 999</b><span>Police, ambulance, fire. Non-urgent police: 101</span></div></a>
-  <a class="st" href="https://tfl.gov.uk/plan-a-journey/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><div><b>Plan my way home ↗</b><span>Check the last train before the last round</span></div></a>
-  <a class="st" href="https://tfl.gov.uk/modes/tube/night-tube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><div><b>Night Tube and buses ↗</b><span>Some lines run all night Fri and Sat</span></div></a>
-  <div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 9l2-4h8l2 4M7 17v2M17 17v2"/></svg><div><b>Booked cabs only</b><span>Black cabs can be hailed. Minicabs must be booked</span></div></div>
-  <div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.3-1.2C5.6 14.7 2.5 11.9 2.5 8.4 2.5 5.6 4.7 3.5 7.4 3.5c1.6 0 3.2.8 4.6 2.2 1.4-1.4 3-2.2 4.6-2.2 2.7 0 4.9 2.1 4.9 4.9 0 3.5-3.1 6.3-8.2 10.9z"/></svg><div><b>Ask for Angela</b><span>Ask bar staff for "Angela" if you feel unsafe</span></div></div>
-  <div class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><div><b>Text the gang: "home"</b><span>Share live location on the way back</span></div></div>
-</div>
-</section>
-
-<!-- ABOUT -->
 <section id="v-about" hidden>
 <h1 style="font-size:clamp(28px,6vw,38px)">About Katta</h1>
 <div class="card" style="margin:14px 0"><h2 style="margin:0 0 8px;font-size:20px">Know your katta</h2><div class="know">
-<div class="kx"><b class="kd" style="background:#FF4FA3"></b><div><b>Independent</b><p>Owned and run by its own people, not part of a bigger company. Usually one site or a handful. Often a <i>free house</i>: it picks its own beers, menu and vibe, and your money stays local.</p></div></div>
-<div class="kx"><b class="kd" style="background:#FFB547"></b><div><b>Pub group</b><p>A company that owns lots of pubs, like Greene King, Fuller's, Young's, Samuel Smith or Mitchells &amp; Butlers (Nicholson's). Each pub often keeps its own name and look, so it can pass for an independent. Many are <i>tied</i>: they must buy beer from the owner, so the taps look similar from pub to pub.</p></div></div>
-<div class="kx"><b class="kd" style="background:#2BA8E0"></b><div><b>Chain</b><p>Same brand, same menu, many sites: think Wetherspoon, All Bar One, Nando's or Wagamama. Predictable, often cheaper, and easy to book for a big group.</p></div></div>
+<div class="kx"><b class="kd" style="background:#FF4FA3"></b><div><b>💎 Indie gems (independents)</b><p>Owned and run by its own people, not part of a bigger company. Usually one site or a handful. Often a <i>free house</i>: it picks its own beers, menu and vibe, and your money stays local.</p></div></div>
+<div class="kx"><b class="kd" style="background:#FFB547"></b><div><b>🏰 Pub empires (pub groups)</b><p>A company that owns lots of pubs, like Greene King, Fuller's, Young's, Samuel Smith or Mitchells &amp; Butlers (Nicholson's). Each pub often keeps its own name and look, so it can pass for an independent. Many are <i>tied</i>: they must buy beer from the owner, so the taps look similar from pub to pub.</p></div></div>
+<div class="kx"><b class="kd" style="background:#2BA8E0"></b><div><b>🍔 Big names (chains)</b><p>Same brand, same menu, many sites: think Wetherspoon, All Bar One, Nando's or Wagamama. Predictable, often cheaper, and easy to book for a big group.</p></div></div>
 <div class="kx"><b class="kd" style="background:#A9A3B8"></b><div><b>Likely independent</b><p>When the full venue list is slow to load, Katta shows Google's popular spots and guesses from a list of known chain names. Usually right, sometimes not.</p></div></div>
 <p class="small" style="margin:8px 0 0">How Katta knows: brand and operator details from OpenStreetMap, mapped by volunteers. If something's wrong there, it's wrong here too.</p>
 </div></div>
 <div class="tips" style="display:grid;gap:10px;margin-top:12px">
   <div class="card"><h3>What's a katta?</h3><p>The spot where friends sit and chill. Katta finds yours in London.</p></div>
   <div class="card"><h3>How the midpoint works</h3><p>For each friend's station, we look up the journey to 30 London hotspots, rule out anywhere that leaves someone travelling much more than 45 minutes, then pick the lowest average.</p></div>
-  <div class="card"><h3>Where the data comes from</h3><p>Journey times: TfL Journey Planner for a Saturday evening, including National Rail; times marked ~ are estimates from nearby stations. Weather: live from Open-Meteo, refreshed every 15 minutes; the colours shift with London's weather and time of day. <span id="aboutData">Venues and toilets: OpenStreetMap contributors.</span> A venue counts as a chain when OpenStreetMap lists a chain brand for it, or the same name appears in several areas.</p></div>
+  <div class="card"><h3>Where the data comes from</h3><p>Journey times: TfL Journey Planner for a Saturday evening, including National Rail; times marked ~ are estimates from nearby stations. Weather: live from Open-Meteo, refreshed every 15 minutes; the colours shift with London's weather and time of day. <span id="aboutData">Venues: OpenStreetMap contributors, with ratings, prices and opening hours from Google Maps.</span> A venue counts as a chain when OpenStreetMap lists a chain brand for it, or the same name appears in several areas.</p></div>
   <div class="card"><h3>Preview the weather looks</h3><p style="margin-bottom:10px">Katta changes with London's real weather and time of day. Try each look here (only on your screen).</p>
     <div class="seg" id="pvW"><button data-w="" aria-pressed="true">Live</button><button data-w="clear">Sunny</button><button data-w="cloudy">Cloudy</button><button data-w="rain">Rain</button><button data-w="snow">Snow</button><button data-w="storm">Storm</button><button data-w="fog">Fog</button></div>
     <div class="seg" id="pvT" style="margin-top:8px"><button data-t="" aria-pressed="true">Now</button><button data-t="morning">Morning</button><button data-t="afternoon">Afternoon</button><button data-t="evening">Evening</button><button data-t="night">Night</button></div></div>
@@ -597,12 +546,12 @@ $("cmpGo").addEventListener("click",()=>{const hs=sel.map(n=>HB[n]);
   $("cmpBody").innerHTML=body;$("cmp").hidden=false;$("cmp").scrollIntoView({behavior:"smooth"})});
 
 // ---------- area page
-const TYPES=[["all","All"],["pub","Pubs"],["bar","Bars"],["restaurant","Food"],["nightclub","Clubs"]],OWN=[["all","Everyone"],["i","Independents"],["c","Chains"],["g","Pub groups"]];
-let aT="all",aO="i",aC="",aS="",curArea=null;
+const TYPES=[["all","✨ Anything goes"],["pub","🍺 Pints"],["bar","🍸 Cocktails"],["restaurant","🍜 Grub"],["nightclub","🪩 Dance"]],OWN=[["i","💎 Indie gems","Independent: run by its own people"],["c","🍔 Big names","Chains: same brand, many sites"],["g","🏰 Pub empires","Pub groups: one company, lots of pubs"]];
+let aT="all",aO=new Set(["i"]),aC="",aS="",curArea=null;
 $("aType").innerHTML=TYPES.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===aT}">${l}</button>`).join("");
-$("aOwn").innerHTML=OWN.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===aO}">${l}</button>`).join("");
+$("aOwn").innerHTML=OWN.map(([k,l,t])=>`<button data-k="${k}" aria-pressed="${aO.has(k)}" title="${t}">${l}<b class="cnt" data-c="${k}"></b></button>`).join("");
 $("aType").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{aT=b.dataset.k;$("aType").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderArea()}));
-$("aOwn").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{aO=b.dataset.k;$("aOwn").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderArea()}));
+$("aOwn").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;aO.has(k)?aO.delete(k):aO.add(k);b.setAttribute("aria-pressed",aO.has(k));renderArea()}));
 $("aCuis").addEventListener("change",e=>{aC=e.target.value;renderArea()});
 $("aSort").addEventListener("change",e=>{aS=e.target.value;renderArea()});
 const TL={pub:"Pub",bar:"Bar",restaurant:"Restaurant",nightclub:"Club",biergarten:"Beer garden"};
@@ -631,11 +580,13 @@ function renderArea(){const n=curArea,h=HB[n];if(!h)return;
   $("aCuis").hidden=!(aT==="restaurant"||aT==="all")||!cu.length;$("aCuis").innerHTML=`<option value="">Any cuisine</option>`+cu.map(x=>`<option value="${esc(x)}" ${x===aC?"selected":""}>${esc(x.replace(/_/g," "))}</option>`).join("");
   const gd=GV[n]&&GV[n].d,merged=(gd?mergeG(all,gd):all).map(v=>gOnly&&v.o==="u"?{...v,o:gOwn(v.n),b:v.n,guess:1}:v);
   if(gOnly){let gi=0,gc=0;merged.forEach(v=>v.o==="i"?gi++:gc++);$("aStats").innerHTML=`<div><b style="color:var(--pink)">${gi}</b><span class="small">Independents</span></div><div><b style="color:var(--sky)">${gc}</b><span class="small">Chains</span></div><div><b style="color:var(--amber)">–</b><span class="small">Pub groups</span></div>`}
-  const list=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten"))&&(aO==="all"||v.o===aO)&&(!aC||(v.c||"").split(";").map(x=>x.trim()).includes(aC)));
+  const list=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten"))&&(!aO.size||aO.has(v.o))&&(!aC||(v.c||"").split(";").map(x=>x.trim()).includes(aC)));
   if(aS!=="rated")list.sort((a,b)=>kmB(h[1],h[2],a.la,a.lo)-kmB(h[1],h[2],b.la,b.lo));
   if(aS==="rated")list.sort((a,b)=>((b.g&&b.g.r?b.g.r*(1-1/Math.sqrt((b.g.rc||0)+2)):0)-(a.g&&a.g.r?a.g.r*(1-1/Math.sqrt((a.g.rc||0)+2)):0)));
   $("aSort").hidden=!gd;$("aGoog").innerHTML=gd?(gOnly?`Showing Google's 40 most popular spots. Independent and chain labels are our best guess until the full list loads. `:"")+`★ ratings, prices and opening hours from <b>Google Maps</b>`:"";
-  areaMap("amap",h,list,gOnly?[]:d.t);
+  {const tm=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten")));["i","c","g"].forEach(k=>{const e=document.querySelector(`#aOwn [data-c="${k}"]`);if(e)e.textContent=tm.filter(v=>v.o===k).length})}
+  $("aOwnH").textContent=aO.size?(aO.size===3?"Showing the lot. Tap to narrow it down.":"Tap to mix and match. Untick everything to see the lot."):"Nothing picked, so here's the lot.";
+  areaMap("amap",h,list,[]);
   $("aList").innerHTML=list.slice(0,80).map((v,k)=>`<div class="card vc">${v.g&&v.g.ph?`<a class="vph" href="${v.g.uri||gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><img src="${esc(v.g.ph.u)}" alt="" loading="lazy" width="72" height="72">${v.g.ph.a?`<span title="Photo: ${esc(v.g.ph.a.displayName)}">© ${esc(v.g.ph.a.displayName)}</span>`:""}</a>`:""}<a class="vlink" href="${v.g&&v.g.uri?v.g.uri:gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><h3>${esc(v.n)} <span class="ext">↗</span></h3>${gLine(v.g)}<div class="meta">${v.o==="u"?"":v.guess?(v.o==="i"?`<span class="pill ind">Likely independent</span>`:`<span class="pill chn">Chain</span>`):own(v)}<span class="pill">${TL[v.t]||esc(v.t)}</span>${v.c?`<span class="pill">${esc(v.c.replace(/_/g," ").replace(/;/g,", "))}</span>`:""}${v.w==="yes"?`<span class="pill">Step-free</span>`:""}${v.os?`<span class="pill">Outdoor seats</span>`:""}${v.vg?`<span class="pill">Vegan options</span>`:""}</div>${v.h?`<div class="small" style="margin-top:6px">${esc(hrs(v.h))}</div>`:""}</a>${heart({type:TL[v.t]||"Place",name:v.n,area:n,la:v.la,lo:v.lo})}</div>`).join("")||`<div class="card small">Nothing matches these filters here. Try "Everyone".</div>`;
   bindHearts($("aList"));
   $("aMore").textContent=list.length>80?`Showing 80 of ${list.length}. Narrow it down with the filters.`:"";
@@ -664,49 +615,13 @@ $("svHere").addEventListener("click",()=>{const out=$("svNear");if(!navigator.ge
     bindHearts(out);out.querySelectorAll("[data-sv]").forEach(b=>b.addEventListener("click",()=>setTimeout(renderSaved,50)))},
     ()=>{out.textContent="Location was blocked or unavailable. Allow location for this site and try again."},{enableHighAccuracy:true,timeout:10000})});
 
-// ---------- toilets
-let tF="all";
-$("tArea").innerHTML=H.map(h=>`<option>${esc(h[0])}</option>`).join("");
-$("tF").innerHTML=[["all","All"],["free","Free"],["acc","Accessible"],["baby","Baby change"],["24","Open 24/7"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
-$("tF").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{tF=b.dataset.k;$("tF").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderToilets()}));
-$("tArea").addEventListener("change",()=>{const h=HB[$("tArea").value];loadToilets(h[1],h[2],slug(h[0]),h[0])});
-$("tMe").addEventListener("click",()=>{if(!navigator.geolocation){$("tStat").textContent="Your browser can't share location. Pick a hotspot instead.";return}
-  $("tStat").innerHTML=`<span class="spin"></span> Finding where you are…`;
-  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;loadToilets(la,lo,"me-"+la.toFixed(3)+lo.toFixed(3),"you")},
-    ()=>{$("tStat").textContent="Location was blocked or unavailable. Pick a hotspot instead, or allow location for this site."},{enableHighAccuracy:true,timeout:10000,maximumAge:120000})});
-const kmd=(a,b,c,d)=>Math.hypot((b-d)*69.4,(a-c)*111.2);
-let TC=null;
-async function fetchToilets(la,lo,key){
-  try{const c=JSON.parse(localStorage.getItem("katta-wc-"+key)||"null");if(c&&Date.now()-c.at<24*3600e3)return c.t}catch(_){}
-  const q=`[out:json][timeout:25];nwr(around:1500,${la.toFixed(5)},${lo.toFixed(5)})[amenity=toilets];out center tags;`;
-  for(const ep of OVP){try{const r=await fetch(ep+"?data="+encodeURIComponent(q));if(!r.ok)continue;const d=await r.json();
-    const t=(d.elements||[]).map(e=>{const g=e.tags||{};return{n:g.name||g.description||"",la:e.lat??e.center?.lat,lo:e.lon??e.center?.lon,f:g.fee,w:g.wheelchair,b:g.changing_table||g.diaper,h:g.opening_hours,a:g.access,u:g.unisex,loc:g.location}}).filter(x=>x.la!=null);
-    try{localStorage.setItem("katta-wc-"+key,JSON.stringify({at:Date.now(),t}))}catch(_){}return t}catch(_){}}
-  throw new Error("unavailable")}
-const hrs=h=>!h?"":h==="24/7"?"Open 24/7":h.replace(/Mo/g,"Mon").replace(/Tu/g,"Tue").replace(/We/g,"Wed").replace(/Th/g,"Thu").replace(/Fr/g,"Fri").replace(/Sa/g,"Sat").replace(/Su/g,"Sun").replace(/PH/g,"bank hols").replace(/;\s*/g," · ");
-async function loadToilets(la,lo,key,label){
-  TC={la,lo,label,t:null};$("tStat").innerHTML=`<span class="spin"></span> Finding toilets near ${esc(label)}…`;$("tList").innerHTML="";
-  areaMap("tmap",[label==="you"?"you":"",la,lo],[],[],1.6);
-  try{TC.t=await fetchToilets(la,lo,key);renderToilets()}
-  catch(_){$("tStat").innerHTML=`Couldn't load toilets right now. Try the <a href="https://www.toiletmap.org.uk/" target="_blank" rel="noopener">Great British Public Toilet Map ↗</a>`}}
-function renderToilets(){if(!TC||!TC.t)return;
-  const ts=TC.t.filter(t=>tF==="all"||(tF==="free"&&t.f==="no")||(tF==="acc"&&(t.w==="yes"||t.w==="designated"))||(tF==="baby"&&(t.b&&t.b!=="no"))||(tF==="24"&&t.h==="24/7"))
-    .map(t=>({...t,dist:kmd(t.la,t.lo,TC.la,TC.lo)})).sort((a,b)=>a.dist-b.dist);
-  areaMap("tmap",[TC.label==="you"?"you":"",TC.la,TC.lo],[],ts.slice(0,40),1.6);
-  $("tStat").textContent=ts.length?`${ts.length} toilet${ts.length>1?"s":""} within about 20 minutes' walk of ${TC.label}`:"";
-  $("tList").innerHTML=ts.slice(0,30).map(t=>{const m=Math.max(1,Math.round(t.dist*1000/80));
-    return`<div class="card tc"><span class="wc ${t.f==="no"?"free":""}">WC</span><h3>${esc(t.n||(t.loc==="underground"?"Underground public toilet":"Public toilet"))}</h3><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${t.la},${t.lo}&travelmode=walking" target="_blank" rel="noopener">${m} min walk ↗</a><div class="meta">${t.f==="no"?`<span class="pill ind">Free</span>`:t.f==="yes"?`<span class="pill">Paid</span>`:`<span class="pill">Charge unknown</span>`}${t.w==="yes"||t.w==="designated"?`<span class="pill chn">Accessible</span>`:t.w==="limited"?`<span class="pill">Limited access</span>`:""}${t.b&&t.b!=="no"?`<span class="pill">Baby change</span>`:""}${t.u==="yes"?`<span class="pill">Unisex</span>`:""}${t.a==="customers"?`<span class="pill grp">Customers only</span>`:t.a&&!["yes","public","permissive"].includes(t.a)?`<span class="pill grp">${esc(t.a)}</span>`:""}</div>${t.h?`<div class="small">${esc(hrs(t.h))}</div>`:""}</div>`}).join("")||`<div class="card small">No toilets match this filter nearby. Try "All".</div>`;
-}
-
-// ---------- routing + menu
-const views=["find","hotspots","area","saved","toilets","safe","about"];
+const views=["find","hotspots","area","saved","about"];
 function route(){let v=(location.hash||"#find").slice(1);let area=null;
   if(v.startsWith("area-")){area=H.find(h=>slug(h[0])===v);v=area?"area":"hotspots"}
   if(!views.includes(v))v="find";
   views.forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll(".side a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===(v==="area"?"hotspots":v)?"page":"false"));
   if(v==="hotspots")renderHot();if(v==="saved")renderSaved();if(v==="area"){curArea=area[0];aC="";renderArea()}
-  if(v==="toilets"){if(ranked.length)$("tArea").value=ranked[cur].h[0];if(!TC||TC.label!=="you"){const h=HB[$("tArea").value];loadToilets(h[1],h[2],slug(h[0]),h[0])}else renderToilets()}
   window.scrollTo({top:0});
 }
 window.addEventListener("hashchange",route);
@@ -770,7 +685,7 @@ function wxNote(){const el=$("wxNote");if(!el)return;if(!WX||!WX.hourly){el.hidd
   else if(hi<=4){ic="snow";msg=`<b>Cold out there</b> (${lo}–${hi}°) but dry. A cosy pub with a fire is the move.`}
   else{ic="cloud";msg=`<b>Dry for the next few hours</b> (${lo}–${hi}°). No umbrella needed.`}
   el.innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WXI[ic]}</svg><span>${msg}</span>`;el.hidden=false}
-const TIPS=["Size doesn't matter. Unless it's the table booking for 8 on a Friday.", "Pull out early. The last train waits for no one.", "Your mate who's \"5 minutes away\" is still in the shower. Add 20.", "Northern line: two branches, one chance. Pick wrong and enjoy a romantic trip to Edgware.", "Always check the toilets before you commit. Same goes for flats and partners.", "Mind the gap. The one between what you planned to spend and what you spent.", "\"Just one drink\" has never once been just one drink in recorded London history.", "Whoever said \"anywhere's fine\" buys the first round. Rules are rules.", "Monday to Wednesday: no queues, big tables, and the staff actually like you.", "Brixton goes all night. Wimbledon's tucked up by 11 with a cocoa.", "A round for 8 isn't a round. It's a mortgage application.", "Don't peak too early. It's a long night and Clapham is watching.", "Hard to get into? Book ahead. We're talking about restaurants. Mostly.", "Splitting the bill 8 ways is the real test of friendship. Bring a calculator, leave your pride.", "Bring a brolly. Yes, even if it's sunny. Especially if it's sunny.", "Missed the last Tube? The Night Tube runs Fridays and Saturdays. Your dignity doesn't.", "Going out, or going out-out? Decide before round two, not after round five.", "Happy hour is a state of mind. Also, usually 5 to 7.", "Zone 1 prices on a Zone 6 wallet? Head east, young one.", "The Elizabeth line is fast, smooth and always on time. Set your standards that high in everything.", "Rooftop bars: great views, terrible idea after six pints and a fear of heights.", "Don't drink and Lime bike. Or Santander bike. Or any bike, really.", "The fairest spot isn't the middle of the map. It's the one where nobody moans in the group chat.", "Text the gang \"home safe\". The most attractive message you'll send all night.", "Never trust a pub with no queue on a Saturday. Or a man in sunglasses indoors.", "Sitting on a katta is free. Sitting in Mayfair is £9 a pint.", "Independent pubs: better beer, friendlier dogs, toilets with character.", "It's not a bar crawl if everyone's still standing. It's a bar stroll.", "Wee Time exists for a reason. Never trust the queue for the ladies' on a Saturday.", "Getting lucky is finding a free table for 8 in Soho on a Friday. Anything else is a bonus."];
+const TIPS=["Size doesn't matter. Unless it's the table booking for 8 on a Friday.", "Pull out early. The last train waits for no one.", "Your mate who's \"5 minutes away\" is still in the shower. Add 20.", "Northern line: two branches, one chance. Pick wrong and enjoy a romantic trip to Edgware.", "Always check the toilets before you commit. Same goes for flats and partners.", "Mind the gap. The one between what you planned to spend and what you spent.", "\"Just one drink\" has never once been just one drink in recorded London history.", "Whoever said \"anywhere's fine\" buys the first round. Rules are rules.", "Monday to Wednesday: no queues, big tables, and the staff actually like you.", "Brixton goes all night. Wimbledon's tucked up by 11 with a cocoa.", "A round for 8 isn't a round. It's a mortgage application.", "Don't peak too early. It's a long night and Clapham is watching.", "Hard to get into? Book ahead. We're talking about restaurants. Mostly.", "Splitting the bill 8 ways is the real test of friendship. Bring a calculator, leave your pride.", "Bring a brolly. Yes, even if it's sunny. Especially if it's sunny.", "Missed the last Tube? The Night Tube runs Fridays and Saturdays. Your dignity doesn't.", "Going out, or going out-out? Decide before round two, not after round five.", "Happy hour is a state of mind. Also, usually 5 to 7.", "Zone 1 prices on a Zone 6 wallet? Head east, young one.", "The Elizabeth line is fast, smooth and always on time. Set your standards that high in everything.", "Rooftop bars: great views, terrible idea after six pints and a fear of heights.", "Don't drink and Lime bike. Or Santander bike. Or any bike, really.", "The fairest spot isn't the middle of the map. It's the one where nobody moans in the group chat.", "Text the gang \"home safe\". The most attractive message you'll send all night.", "Never trust a pub with no queue on a Saturday. Or a man in sunglasses indoors.", "Sitting on a katta is free. Sitting in Mayfair is £9 a pint.", "Independent pubs: better beer, friendlier dogs, toilets with character.", "It's not a bar crawl if everyone's still standing. It's a bar stroll.", "Never trust the queue for the ladies' on a Saturday. Go before you go.", "Getting lucky is finding a free table for 8 in Soho on a Friday. Anything else is a bonus."];
 function renderSide(){
   $("sGang").innerHTML=people.length?people.map((p,i)=>`<span><i style="background:${COL[i%8]}"></i>${esc(p.l)}</span>`).join(""):`<span style="background:none;padding:0 0;color:var(--soft);font-weight:400">No one added yet</span>`;
   const top=people.length>=2?rank().slice(0,5).map(r=>[r.h[0],`avg ${Math.round(r.avg)}m`]):["Soho","Shoreditch","Borough","Brixton","Camden"].map(n=>[n,HOT[n][0]]);
