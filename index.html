@@ -295,6 +295,7 @@ table.cmp .best{color:var(--lime);font-weight:700}
 </div></details>
 <div class="stats" id="aStats"></div>
 <div class="seg" id="aType"></div>
+<div class="seg" id="aDiet" style="margin-top:8px"></div>
 <div class="seg" id="aOwn" style="margin-top:8px"></div>
 <p class="small" id="aOwnH" style="margin:6px 0 0"></p>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="aCuis" aria-label="Cuisine" style="min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px"></select><select id="aSort" aria-label="Sort" hidden style="min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 12px"><option value="">Sort: nearest first</option><option value="rated">Sort: top rated</option></select></div>
@@ -471,14 +472,17 @@ $("copy").addEventListener("click",()=>{const top=ranked.slice(0,4);
 // ---------- venues data
 let VEN=null;const VENL={};
 const PUBCO={"greene king":"Greene King","fuller":"Fuller's","young":"Young's","mitchells":"Mitchells & Butlers","nicholson":"Nicholson's","stonegate":"Stonegate","marston":"Marston's","shepherd neame":"Shepherd Neame","samuel smith":"Samuel Smith","sam smith":"Samuel Smith","ember inns":"Ember Inns","craft union":"Craft Union","star pubs":"Star Pubs","punch":"Punch","admiral":"Admiral Taverns","city pub":"City Pub Group"};
-async function fetchVenues(n){const h=HB[n],key="katta-ven-"+slug(n);
+function dietOf(g){const cu=(g.cuisine||"").toLowerCase(),nm=(g.name||"").toLowerCase(),y=k=>["yes","only"].includes(g[k]);
+  const vg=y("diet:vegan")||/vegan/.test(cu)||/\bvegan\b|plant[- ]?based/.test(nm),vt=vg||y("diet:vegetarian")||/vegetarian/.test(cu)||/\bveggie\b|vegetarian/.test(nm);
+  return{vg,vt,vo:g["diet:vegan"]==="only"||g["diet:vegetarian"]==="only"||/vegan|vegetarian/.test(cu)}}
+async function fetchVenues(n){const h=HB[n],key="katta-ven2-"+slug(n);
   try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&Date.now()-c.at<3*24*3600e3)return c.d}catch(_){}
   const q=`[out:json][timeout:30];nwr(around:750,${h[1]},${h[2]})[amenity~"^(pub|bar|restaurant|biergarten|nightclub)$"][name];out center tags;`;
   for(const ep of OVP){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch(ep+"?data="+encodeURIComponent(q),{signal:ac.signal});clearTimeout(to);if(!r.ok)continue;const d=await r.json();const seen=new Set(),v=[];
     for(const e of d.elements||[]){const g=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)continue;const k=g.name.toLowerCase();if(seen.has(k))continue;seen.add(k);
       const op=(g.operator||"").toLowerCase(),br=g.brand||"";const grp=Object.keys(PUBCO).find(x=>op.includes(x)||br.toLowerCase().includes(x));
       let o="i",b="";if(grp&&(g.amenity==="pub"||g.amenity==="bar")){o="g";b=PUBCO[grp]}else if(br||g["brand:wikidata"]){o="c";b=br||g.name}
-      v.push({n:g.name,t:g.amenity,c:g.cuisine,la,lo,o,b,h:g.opening_hours,w:g.wheelchair,os:g.outdoor_seating==="yes",vg:["yes","only"].includes(g["diet:vegan"])})}
+      v.push({n:g.name,t:g.amenity,c:g.cuisine,la,lo,o,b,h:g.opening_hours,w:g.wheelchair,os:g.outdoor_seating==="yes",...dietOf(g)})}
     const out={v,t:[]};try{localStorage.setItem(key,JSON.stringify({at:Date.now(),d:out}))}catch(_){}return out}catch(_){}}
   throw new Error("unavailable")}
 const OVP=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
@@ -503,9 +507,9 @@ const GTYPE={pub:"pub",bar:"bar",night_club:"nightclub",restaurant:"restaurant"}
 async function fetchG(n){const h=HB[n],lib=await loadG();
   const one=types=>lib.Place.searchNearby({fields:["id","displayName","rating","userRatingCount","priceLevel","regularOpeningHours","location","photos","googleMapsURI","primaryType","businessStatus"],
     locationRestriction:{center:{lat:h[1],lng:h[2]},radius:750},includedPrimaryTypes:types,maxResultCount:20,rankPreference:lib.SearchNearbyRankPreference?lib.SearchNearbyRankPreference.POPULARITY:"POPULARITY",region:"gb"}).then(r=>r.places||[],()=>[]);
-  const [a,b]=await Promise.all([one(["pub","bar","night_club"]),one(["restaurant"])]);const seen=new Set(),ps=[...a,...b].filter(p=>!seen.has(p.id)&&seen.add(p.id));if(!ps.length)throw new Error("none");
+  const [a,b]=await Promise.all([one(["pub","bar","night_club"]),one(["restaurant","vegan_restaurant","vegetarian_restaurant"])]);const seen=new Set(),ps=[...a,...b].filter(p=>!seen.has(p.id)&&seen.add(p.id));if(!ps.length)throw new Error("none");
   return ps.filter(p=>p.businessStatus!=="CLOSED_PERMANENTLY").map(p=>{const ph=p.photos&&p.photos[0];
-    return{id:p.id,n:p.displayName,r:p.rating,rc:p.userRatingCount,p:p.priceLevel,oh:p.regularOpeningHours,la:p.location.lat(),lo:p.location.lng(),uri:p.googleMapsURI,t:GTYPE[p.primaryType]||"restaurant",
+    return{id:p.id,n:p.displayName,r:p.rating,rc:p.userRatingCount,p:p.priceLevel,oh:p.regularOpeningHours,la:p.location.lat(),lo:p.location.lng(),uri:p.googleMapsURI,t:GTYPE[p.primaryType]||"restaurant",gvg:p.primaryType==="vegan_restaurant",gvt:p.primaryType==="vegan_restaurant"||p.primaryType==="vegetarian_restaurant",
       ph:ph?{u:ph.getURI({maxWidth:200,maxHeight:200}),a:(ph.authorAttributions||[])[0]}:null}})}
 const CHAINS=["wetherspoon","all bar one","slug and lettuce","slug & lettuce","be at one","revolution","brewdog","o'neill","walkabout","tiger tiger","simmons","belushi","nando","wagamama","pizza express","pizzaexpress","franco manca","honest burger","byron","gbk","five guys","mcdonald","burger king","kfc","pizza hut","leon","pret","itsu","yo! sushi","yo sushi","bill's","bills","côte","cote brasserie","zizzi","prezzo","ask italian","bella italia","las iguanas","turtle bay","tgi friday","hard rock","flat iron","dishoom","hawksmoor","tonkotsu","browns","miller & carter","toby carvery","harvester","starbucks","costa","caffe nero","greggs","wahaca","comptoir libanais","rosa's thai","busaba","bone daddies","shake shack","patty & bun","pizza pilgrims","gordon ramsay","rudy's","dirty martini","the alchemist","cocktail club","bunga bunga","flight club","bounce","swingers","nicholson","greene king","fuller","young's","samuel smith"];
 const gOwn=n=>{const x=(n||"").toLowerCase();return CHAINS.some(c=>x.includes(c))?"c":"i"};
@@ -519,8 +523,8 @@ function gOpen(oh){if(!oh||!oh.periods||!oh.periods.length)return"";
   return nextOpen&&nextOpen.d<1440-(t%1440)?`Closed · opens ${hm(nextOpen.o)}`:"Closed now"}
 function mergeG(osm,gp){const used=new Set(),out=osm.map(v=>{const nv=nrm(v.n);let best=null;
     for(const g of gp){if(used.has(g.id))continue;const ng=nrm(g.n),d=kmB(v.la,v.lo,g.la,g.lo);if(d<0.15&&ng&&nv&&(ng===nv||ng.includes(nv)||nv.includes(ng))&&(!best||d<best.d))best={g,d}}
-    if(best){used.add(best.g.id);return{...v,g:best.g}}return v});
-  gp.filter(g=>!used.has(g.id)).forEach(g=>out.push({n:g.n,t:g.t,la:g.la,lo:g.lo,o:"u",g}));return out}
+    if(best){used.add(best.g.id);return{...v,g:best.g,vg:v.vg||best.g.gvg,vt:v.vt||best.g.gvt}}return v});
+  gp.filter(g=>!used.has(g.id)).forEach(g=>out.push({n:g.n,t:g.t,la:g.la,lo:g.lo,o:"u",g,...(d=>({vg:g.gvg||d.vg,vt:g.gvt||d.vt,vo:g.gvt||d.vo}))(dietOf({name:g.n}))}));return out}
 function gLine(g){if(!g)return"";const bits=[];if(g.r)bits.push(`<b class="gstar">★ ${g.r.toFixed(1)}</b>${g.rc?` <span class="small">(${g.rc.toLocaleString("en-GB")})</span>`:""}`);if(PRICE[g.p])bits.push(PRICE[g.p]);const o=gOpen(g.oh);if(o)bits.push(`<span class="${o.startsWith("Open")?"gopen":"gshut"}">${o}</span>`);
   return bits.length?`<div class="gline">${bits.join(" · ")}</div>`:""}
 
@@ -547,10 +551,12 @@ $("cmpGo").addEventListener("click",()=>{const hs=sel.map(n=>HB[n]);
 
 // ---------- area page
 const TYPES=[["all","✨ Anything goes"],["pub","🍺 Pints"],["bar","🍸 Cocktails"],["restaurant","🍜 Grub"],["nightclub","🪩 Dance"]],OWN=[["i","💎 Indie gems","Independent: run by its own people"],["c","🍔 Big names","Chains: same brand, many sites"],["g","🏰 Pub empires","Pub groups: one company, lots of pubs"]];
-let aT="all",aO=new Set(["i"]),aC="",aS="",curArea=null;
+let aT="all",aO=new Set(["i"]),aD="",aC="",aS="",curArea=null;
 $("aType").innerHTML=TYPES.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===aT}">${l}</button>`).join("");
 $("aOwn").innerHTML=OWN.map(([k,l,t])=>`<button data-k="${k}" aria-pressed="${aO.has(k)}" title="${t}">${l}<b class="cnt" data-c="${k}"></b></button>`).join("");
 $("aType").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{aT=b.dataset.k;$("aType").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderArea()}));
+$("aDiet").innerHTML=[["vt","🥕 Veggie-friendly","Vegetarian options or fully vegetarian"],["vg","🌱 Vegan","Vegan options or fully vegan"]].map(([k,l,t])=>`<button data-k="${k}" aria-pressed="false" title="${t}">${l}<b class="cnt" data-d="${k}"></b></button>`).join("");
+$("aDiet").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{aD=aD===b.dataset.k?"":b.dataset.k;$("aDiet").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===aD));renderArea()}));
 $("aOwn").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;aO.has(k)?aO.delete(k):aO.add(k);b.setAttribute("aria-pressed",aO.has(k));renderArea()}));
 $("aCuis").addEventListener("change",e=>{aC=e.target.value;renderArea()});
 $("aSort").addEventListener("change",e=>{aS=e.target.value;renderArea()});
@@ -580,14 +586,14 @@ function renderArea(){const n=curArea,h=HB[n];if(!h)return;
   $("aCuis").hidden=!(aT==="restaurant"||aT==="all")||!cu.length;$("aCuis").innerHTML=`<option value="">Any cuisine</option>`+cu.map(x=>`<option value="${esc(x)}" ${x===aC?"selected":""}>${esc(x.replace(/_/g," "))}</option>`).join("");
   const gd=GV[n]&&GV[n].d,merged=(gd?mergeG(all,gd):all).map(v=>gOnly&&v.o==="u"?{...v,o:gOwn(v.n),b:v.n,guess:1}:v);
   if(gOnly){let gi=0,gc=0;merged.forEach(v=>v.o==="i"?gi++:gc++);$("aStats").innerHTML=`<div><b style="color:var(--pink)">${gi}</b><span class="small">Independents</span></div><div><b style="color:var(--sky)">${gc}</b><span class="small">Chains</span></div><div><b style="color:var(--amber)">–</b><span class="small">Pub groups</span></div>`}
-  const list=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten"))&&(!aO.size||aO.has(v.o))&&(!aC||(v.c||"").split(";").map(x=>x.trim()).includes(aC)));
+  const list=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten"))&&(!aO.size||aO.has(v.o))&&(!aD||v[aD])&&(!aC||(v.c||"").split(";").map(x=>x.trim()).includes(aC)));
   if(aS!=="rated")list.sort((a,b)=>kmB(h[1],h[2],a.la,a.lo)-kmB(h[1],h[2],b.la,b.lo));
   if(aS==="rated")list.sort((a,b)=>((b.g&&b.g.r?b.g.r*(1-1/Math.sqrt((b.g.rc||0)+2)):0)-(a.g&&a.g.r?a.g.r*(1-1/Math.sqrt((a.g.rc||0)+2)):0)));
   $("aSort").hidden=!gd;$("aGoog").innerHTML=gd?(gOnly?`Showing Google's 40 most popular spots. Independent and chain labels are our best guess until the full list loads. `:"")+`★ ratings, prices and opening hours from <b>Google Maps</b>`:"";
-  {const tm=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten")));["i","c","g"].forEach(k=>{const e=document.querySelector(`#aOwn [data-c="${k}"]`);if(e)e.textContent=tm.filter(v=>v.o===k).length})}
+  {const tm=merged.filter(v=>(aT==="all"||v.t===aT||(aT==="bar"&&v.t==="biergarten")));["i","c","g"].forEach(k=>{const e=document.querySelector(`#aOwn [data-c="${k}"]`);if(e)e.textContent=tm.filter(v=>v.o===k&&(!aD||v[aD])).length});["vt","vg"].forEach(k=>{const e=document.querySelector(`#aDiet [data-d="${k}"]`);if(e)e.textContent=tm.filter(v=>v[k]&&(!aO.size||aO.has(v.o))).length})}
   $("aOwnH").textContent=aO.size?(aO.size===3?"Showing the lot. Tap to narrow it down.":"Tap to mix and match. Untick everything to see the lot."):"Nothing picked, so here's the lot.";
   areaMap("amap",h,list,[]);
-  $("aList").innerHTML=list.slice(0,80).map((v,k)=>`<div class="card vc">${v.g&&v.g.ph?`<a class="vph" href="${v.g.uri||gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><img src="${esc(v.g.ph.u)}" alt="" loading="lazy" width="72" height="72">${v.g.ph.a?`<span title="Photo: ${esc(v.g.ph.a.displayName)}">© ${esc(v.g.ph.a.displayName)}</span>`:""}</a>`:""}<a class="vlink" href="${v.g&&v.g.uri?v.g.uri:gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><h3>${esc(v.n)} <span class="ext">↗</span></h3>${gLine(v.g)}<div class="meta">${v.o==="u"?"":v.guess?(v.o==="i"?`<span class="pill ind">Likely independent</span>`:`<span class="pill chn">Chain</span>`):own(v)}<span class="pill">${TL[v.t]||esc(v.t)}</span>${v.c?`<span class="pill">${esc(v.c.replace(/_/g," ").replace(/;/g,", "))}</span>`:""}${v.w==="yes"?`<span class="pill">Step-free</span>`:""}${v.os?`<span class="pill">Outdoor seats</span>`:""}${v.vg?`<span class="pill">Vegan options</span>`:""}</div>${v.h?`<div class="small" style="margin-top:6px">${esc(hrs(v.h))}</div>`:""}</a>${heart({type:TL[v.t]||"Place",name:v.n,area:n,la:v.la,lo:v.lo})}</div>`).join("")||`<div class="card small">Nothing matches these filters here. Try "Everyone".</div>`;
+  $("aList").innerHTML=list.slice(0,80).map((v,k)=>`<div class="card vc">${v.g&&v.g.ph?`<a class="vph" href="${v.g.uri||gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><img src="${esc(v.g.ph.u)}" alt="" loading="lazy" width="72" height="72">${v.g.ph.a?`<span title="Photo: ${esc(v.g.ph.a.displayName)}">© ${esc(v.g.ph.a.displayName)}</span>`:""}</a>`:""}<a class="vlink" href="${v.g&&v.g.uri?v.g.uri:gmp(v.n,v.la,v.lo)}" target="_blank" rel="noopener"><h3>${esc(v.n)} <span class="ext">↗</span></h3>${gLine(v.g)}<div class="meta">${v.vg?`<span class="pill" style="background:#1F7A4D;color:#fff">🌱 ${v.vo?"Vegan":"Vegan options"}</span> `:v.vt?`<span class="pill" style="background:#2F6B3A;color:#fff">🥕 ${v.vo?"Vegetarian":"Veggie options"}</span> `:""}${v.o==="u"?"":v.guess?(v.o==="i"?`<span class="pill ind">Likely independent</span>`:`<span class="pill chn">Chain</span>`):own(v)}<span class="pill">${TL[v.t]||esc(v.t)}</span>${v.c?`<span class="pill">${esc(v.c.replace(/_/g," ").replace(/;/g,", "))}</span>`:""}${v.w==="yes"?`<span class="pill">Step-free</span>`:""}${v.os?`<span class="pill">Outdoor seats</span>`:""}</div>${v.h?`<div class="small" style="margin-top:6px">${esc(hrs(v.h))}</div>`:""}</a>${heart({type:TL[v.t]||"Place",name:v.n,area:n,la:v.la,lo:v.lo})}</div>`).join("")||`<div class="card small">Nothing matches these filters here. Try "Everyone".</div>`;
   bindHearts($("aList"));
   $("aMore").textContent=list.length>80?`Showing 80 of ${list.length}. Narrow it down with the filters.`:"";
 }
