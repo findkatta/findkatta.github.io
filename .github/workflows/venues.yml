@@ -1,0 +1,30 @@
+name: Refresh London venues
+on:
+  schedule:
+    - cron: "23 4 * * 1"   # Mondays 04:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/venues.yml", "scripts/build_venues.py"]
+permissions:
+  contents: write
+concurrency: venues
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/build_venues.py
+      - name: Commit if changed
+        run: |
+          git config user.name "katta-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add venues.json
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Refresh London venues from OpenStreetMap"
+          git pull --rebase origin main
+          git push origin HEAD:main
