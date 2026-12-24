@@ -38,7 +38,7 @@ def flags(g):
     vg = y("diet:vegan") or "vegan" in cu or bool(re.search(r"\bvegan\b|plant[- ]?based", nm))
     vt = vg or y("diet:vegetarian") or "vegetarian" in cu or bool(re.search(r"\bveggie\b|vegetarian", nm))
     vo = g.get("diet:vegan") == "only" or g.get("diet:vegetarian") == "only" or bool(re.search("vegan|vegetarian", cu))
-    return vg * 1 | vt * 2 | vo * 4 | (g.get("outdoor_seating") == "yes") * 8 | (g.get("wheelchair") == "yes") * 16
+    return vg * 1 | vt * 2 | vo * 4 | (g.get("outdoor_seating") == "yes") * 8 | (g.get("wheelchair") == "yes") * 16 | (g.get("diet:halal") in ("yes", "only") or "halal" in cu or "halal" in nm) * 32
 
 def main():
     d = fetch(); out = []; seen = set()
